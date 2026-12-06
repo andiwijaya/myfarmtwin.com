@@ -9,7 +9,7 @@ const drawing = `${assets}denah-kolam-tiga-tingkat-r1.png`;
 export const pondImages = [cover, thumbnail, drawing];
 
 const title = 'Desain Kolam Ikan Bertingkat 1 × 2 Meter';
-const description = 'Rancang kolam ikan tiga tingkat dengan kolam utama 1 × 2 meter. Lihat render 3D, denah ukuran bak, susunan pancuran pipa, serta spesifikasi pompa dan filter.';
+const description = 'Rancang kolam ikan tiga tingkat dengan kolam utama 1 × 2 meter. Lihat animasi 3D, denah ukuran bak, pancuran pipa, serta spesifikasi pompa dan filter.';
 const date = '2026-12-06';
 const domain = 'https://myfarmtwin.com';
 const care = 'https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-pond-fish/';
@@ -23,7 +23,7 @@ function sharePond(name, label) {
 
 export function pondHome(english) {
   const name = english ? 'Three-Tier Fish Pond' : 'Desain Kolam Ikan 3 Tingkat';
-  const label = english ? '1 × 2 m main pond · 3D render and build guide (ID)' : 'Kolam utama 1 × 2 m · Render 3D, denah, dan pompa';
+  const label = english ? '1 × 2 m main pond · 3D animation and build guide (ID)' : 'Kolam utama 1 × 2 m · Animasi 3D, denah, dan pompa';
   return `<li><a class="home-food-tile" href="${pondArticlePath}?from=home" hreflang="id" data-hydro-event="food_example_click" data-hydro-id="${designId}" data-hydro-source="home"><img src="${thumbnail}" width="104" height="82" alt="" loading="lazy" decoding="async"><span><b>${name}</b><small>${label}</small></span></a>${sharePond(name, english ? 'Share pond guide' : 'Bagikan panduan kolam')}</li>`;
 }
 
@@ -45,10 +45,25 @@ export function pondArticlePage(assetVersion) {
         <p class="lead">Kolam utama 1 × 2 meter di depan, dua bak lebih pendek di belakang, dan air turun lewat dua baris pancuran pipa. Pelajari ukuran, tata letak, dan sirkulasi sebelum menentukan lokasi serta membeli peralatan.</p>
         <p class="small">MyFarmTwin · <time datetime="${date}">6 Desember 2026</time></p>
       </header>
-      <figure>
-        <img src="${cover}" width="1440" height="810" alt="Render 3D kolam ikan beton arang dengan tiga tingkat berjajar dan dua deretan pancuran pipa" fetchpriority="high" decoding="async">
-        <figcaption class="small">Render 3D konsep dengan beton arang doff. Ukuran masing-masing bak mengikuti denah di bawah.</figcaption>
-      </figure>
+      <section id="model-3d" aria-labelledby="pond-model-title">
+        <h2 id="pond-model-title">Animasi kolam 3D</h2>
+        <div class="actions pond-model-actions">
+          <button id="pond-model-start" class="button primary" type="button" aria-controls="pond-model-stage" hidden>Mainkan animasi 3D</button>
+          <div id="pond-model-controls" class="actions" role="group" aria-label="Kontrol model 3D" hidden>
+            <button id="pond-model-motion" class="button primary" type="button">Jeda animasi</button>
+            <button id="pond-model-left" class="button" type="button">Putar kiri</button>
+            <button id="pond-model-right" class="button" type="button">Putar kanan</button>
+            <button id="pond-model-reset" class="button" type="button">Sudut awal</button>
+          </div>
+        </div>
+        <p id="pond-model-status" class="small" role="status"></p>
+        <figure>
+          <img id="pond-model-poster" src="${cover}" width="1440" height="810" alt="Render 3D kolam ikan beton arang dengan tiga tingkat berjajar dan dua deretan pancuran pipa" fetchpriority="high" decoding="async">
+          <div id="pond-model-stage" class="pond-model-stage" hidden></div>
+          <figcaption id="pond-model-caption" class="small">Render konsep dengan beton arang doff. Mainkan animasi untuk melihat air mengalir di dua turunan.</figcaption>
+        </figure>
+        <script type="module" src="/kolam-ikan/model-loader.js?v=${assetVersion}"></script>
+      </section>
       <div class="actions"><a class="button primary" href="#denah">Lihat denah dan ukuran</a>${sharePond('Desain Kolam Ikan 3 Tingkat', 'Bagikan artikel')}</div>
 
       <section id="denah">

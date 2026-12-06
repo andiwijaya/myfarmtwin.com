@@ -19,3 +19,28 @@
   margin: 0;
   padding-inline-start: 1.4rem;
 }
+
+.pond-model-stage {
+  aspect-ratio: 16 / 9;
+  min-height: 15rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: #e4e9e0;
+  cursor: grab;
+}
+
+.pond-model-stage:active {
+  cursor: grabbing;
+}
+
+.pond-model-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#pond-model-status:empty,
+.pond-model-actions:has(#pond-model-start[hidden] + #pond-model-controls[hidden]) {
+  display: none;
+}
