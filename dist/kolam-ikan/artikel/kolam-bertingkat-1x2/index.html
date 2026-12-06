@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Desain Kolam Ikan Bertingkat 1 × 2 Meter | MyFarmTwin</title>
-  <meta name="description" content="Rancang kolam ikan tiga tingkat dengan kolam utama 1 × 2 meter. Lihat render 3D, denah ukuran bak, susunan pancuran pipa, serta spesifikasi pompa dan filter.">
+  <meta name="description" content="Rancang kolam ikan tiga tingkat dengan kolam utama 1 × 2 meter. Lihat animasi 3D, denah ukuran bak, pancuran pipa, serta spesifikasi pompa dan filter.">
   <link rel="canonical" href="https://myfarmtwin.com/kolam-ikan/artikel/kolam-bertingkat-1x2/">
 
   <meta property="og:title" content="Desain Kolam Ikan Bertingkat 1 × 2 Meter | MyFarmTwin">
-  <meta property="og:description" content="Rancang kolam ikan tiga tingkat dengan kolam utama 1 × 2 meter. Lihat render 3D, denah ukuran bak, susunan pancuran pipa, serta spesifikasi pompa dan filter.">
+  <meta property="og:description" content="Rancang kolam ikan tiga tingkat dengan kolam utama 1 × 2 meter. Lihat animasi 3D, denah ukuran bak, pancuran pipa, serta spesifikasi pompa dan filter.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://myfarmtwin.com/kolam-ikan/artikel/kolam-bertingkat-1x2/">
   <meta property="og:image" content="https://myfarmtwin.com/kolam-ikan/assets/kolam-tiga-tingkat-3d-r1.webp">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/hydroponic/style.css?v=9b286bed0be1">
-  <link rel="stylesheet" href="/kolam-ikan/article.css?v=9b286bed0be1">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","inLanguage":"id","headline":"Desain Kolam Ikan Bertingkat 1 × 2 Meter","description":"Rancang kolam ikan tiga tingkat dengan kolam utama 1 × 2 meter. Lihat render 3D, denah ukuran bak, susunan pancuran pipa, serta spesifikasi pompa dan filter.","image":"https://myfarmtwin.com/kolam-ikan/assets/kolam-tiga-tingkat-3d-r1.webp","mainEntityOfPage":"https://myfarmtwin.com/kolam-ikan/artikel/kolam-bertingkat-1x2/","datePublished":"2026-12-06","author":{"@type":"Organization","name":"MyFarmTwin","url":"https://myfarmtwin.com"},"publisher":{"@type":"Organization","name":"MyFarmTwin","url":"https://myfarmtwin.com"}}</script>
+  <link rel="stylesheet" href="/hydroponic/style.css?v=494cdec4a4b3">
+  <link rel="stylesheet" href="/kolam-ikan/article.css?v=494cdec4a4b3">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","inLanguage":"id","headline":"Desain Kolam Ikan Bertingkat 1 × 2 Meter","description":"Rancang kolam ikan tiga tingkat dengan kolam utama 1 × 2 meter. Lihat animasi 3D, denah ukuran bak, pancuran pipa, serta spesifikasi pompa dan filter.","image":"https://myfarmtwin.com/kolam-ikan/assets/kolam-tiga-tingkat-3d-r1.webp","mainEntityOfPage":"https://myfarmtwin.com/kolam-ikan/artikel/kolam-bertingkat-1x2/","datePublished":"2026-12-06","author":{"@type":"Organization","name":"MyFarmTwin","url":"https://myfarmtwin.com"},"publisher":{"@type":"Organization","name":"MyFarmTwin","url":"https://myfarmtwin.com"}}</script>
   <link rel="stylesheet" href="/hydroponic/share.css">
-  <script type="module" src="/hydroponic/share.js?v=9b286bed0be1"></script>
-  <script type="module" src="/kolam-ikan/article-analytics.js?v=9b286bed0be1"></script>
+  <script type="module" src="/hydroponic/share.js?v=494cdec4a4b3"></script>
+  <script type="module" src="/kolam-ikan/article-analytics.js?v=494cdec4a4b3"></script>
 </head>
 <body class="pond-guide">
   <div id="site-app"><a class="skip" href="#main">Lewati ke isi</a>
@@ -30,10 +30,25 @@
         <p class="lead">Kolam utama 1 × 2 meter di depan, dua bak lebih pendek di belakang, dan air turun lewat dua baris pancuran pipa. Pelajari ukuran, tata letak, dan sirkulasi sebelum menentukan lokasi serta membeli peralatan.</p>
         <p class="small">MyFarmTwin · <time datetime="2026-12-06">6 Desember 2026</time></p>
       </header>
-      <figure>
-        <img src="/kolam-ikan/assets/kolam-tiga-tingkat-3d-r1.webp" width="1440" height="810" alt="Render 3D kolam ikan beton arang dengan tiga tingkat berjajar dan dua deretan pancuran pipa" fetchpriority="high" decoding="async">
-        <figcaption class="small">Render 3D konsep dengan beton arang doff. Ukuran masing-masing bak mengikuti denah di bawah.</figcaption>
-      </figure>
+      <section id="model-3d" aria-labelledby="pond-model-title">
+        <h2 id="pond-model-title">Animasi kolam 3D</h2>
+        <div class="actions pond-model-actions">
+          <button id="pond-model-start" class="button primary" type="button" aria-controls="pond-model-stage" hidden>Mainkan animasi 3D</button>
+          <div id="pond-model-controls" class="actions" role="group" aria-label="Kontrol model 3D" hidden>
+            <button id="pond-model-motion" class="button primary" type="button">Jeda animasi</button>
+            <button id="pond-model-left" class="button" type="button">Putar kiri</button>
+            <button id="pond-model-right" class="button" type="button">Putar kanan</button>
+            <button id="pond-model-reset" class="button" type="button">Sudut awal</button>
+          </div>
+        </div>
+        <p id="pond-model-status" class="small" role="status"></p>
+        <figure>
+          <img id="pond-model-poster" src="/kolam-ikan/assets/kolam-tiga-tingkat-3d-r1.webp" width="1440" height="810" alt="Render 3D kolam ikan beton arang dengan tiga tingkat berjajar dan dua deretan pancuran pipa" fetchpriority="high" decoding="async">
+          <div id="pond-model-stage" class="pond-model-stage" hidden></div>
+          <figcaption id="pond-model-caption" class="small">Render konsep dengan beton arang doff. Mainkan animasi untuk melihat air mengalir di dua turunan.</figcaption>
+        </figure>
+        <script type="module" src="/kolam-ikan/model-loader.js?v=494cdec4a4b3"></script>
+      </section>
       <div class="actions"><a class="button primary" href="#denah">Lihat denah dan ukuran</a><button type="button" class="design-share" aria-haspopup="dialog" aria-label="Bagikan artikel" data-share-path="/kolam-ikan/artikel/kolam-bertingkat-1x2/" data-share-title="Desain Kolam Ikan 3 Tingkat">Bagikan artikel</button></div>
 
       <section id="denah">

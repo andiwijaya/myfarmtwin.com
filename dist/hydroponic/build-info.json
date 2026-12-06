@@ -45,13 +45,15 @@
     "/tanam-di-tanah/desain/singkong/index.html": "4cbdd0cfe22a180f5dfc0dfb5672d13c97a613c7dcc80a3cac6691d0bb47152e",
     "/tanam-di-tanah/artikel/panen-singkong-harian/index.html": "9086f783fb3fe442c1b75ccd8079ee65396d4dc8336c655feafcc4d6b16fe843",
     "/kolam-ikan/article-analytics.js": "13ffd087955d9b322340f0e0c5bf5a535e1c0cacc2c920430650589b9e6bca1f",
-    "/kolam-ikan/article.css": "4fbb5d6e39339caef649fb4a2520d8933eb1b70c5de64bf8abf70e8a458a4088",
+    "/kolam-ikan/article.css": "a876c7b3bc0b35c0202568699ff3ddf5efb9071f1158143cb8d3c7eec6a2df72",
     "/kolam-ikan/assets/kolam-tiga-tingkat-3d-r1.webp": "820465b91efaae635fdeb7ccd2b71e3729f4b5ae0e470baa8cd077edc2095f78",
     "/kolam-ikan/assets/kolam-tiga-tingkat-mini-r1.webp": "f0623be23eec1e7e210093e1d5aaae7cdec78e93a01c6d1fdd11b85d423a59a3",
     "/kolam-ikan/assets/denah-kolam-tiga-tingkat-r1.png": "9bb25c7679b83870efdeaf6a1a1da487685f5fbb186b1830a0cfbb5ecab6a238",
-    "/kolam-ikan/artikel/kolam-bertingkat-1x2/index.html": "5d02cd77a178be825bd8015c6e930723dc741bcc4acaa8f65dea8ab4ea81b1c1",
-    "/index.html": "1958df7cf0ff1aecd1888e77d4bf99bc18b919a8e573d9d9c7926fe888646e13",
-    "/id/index.html": "511b56b3ad263a357092660abcf941d73df38cb4592a70263838b66ae62c5839",
+    "/kolam-ikan/pond-view.js": "3309fc982ad4c29dbce82371ecb1445aebd75757bcf56741424f4907dd192231",
+    "/kolam-ikan/model-loader.js": "3f0a8cc449c477b8dc744f45d306e5d0ce0c74d11b9154575db84f2198acaa72",
+    "/kolam-ikan/artikel/kolam-bertingkat-1x2/index.html": "c51bc1231dd1780646101d381aec1745fd217616b78bbe5d4b6525c258cdd550",
+    "/index.html": "2d27bdc8dd757556166f2fd1458f4448a4d250a8d535b6165a2a2b810d07a5bc",
+    "/id/index.html": "f9dea61f6e6360defebefa613e14bed1de69ded559626585412d5efce034d08a",
     "/sitemap.xml": "0f0efb05ea672da173934b31a4c7815243272ebd9219b51e00cd8aee178124e4"
   }
 }

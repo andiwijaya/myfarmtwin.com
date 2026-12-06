@@ -112,13 +112,23 @@ export async function buildHydroponic() {
 
   const pondAnalyticsPath = '/kolam-ikan/article-analytics.js';
   const pondStylePath = '/kolam-ikan/article.css';
+  const pondViewPath = '/kolam-ikan/pond-view.js';
+  const pondLoaderPath = '/kolam-ikan/model-loader.js';
   const analyticsVersion = digest(files.get('/hydroponic/analytics.js')).slice(0, 12);
   const pondAnalytics = lf(await readFile(join(root, '.' + pondAnalyticsPath), 'utf8'))
     .replace("../hydroponic/analytics.js", `../hydroponic/analytics.js?v=${analyticsVersion}`);
   files.set(pondAnalyticsPath, pondAnalytics);
   files.set(pondStylePath, lf(await readFile(join(root, '.' + pondStylePath), 'utf8')));
   for (const path of pondImages) files.set(path, await readFile(join(root, '.' + path)));
-  const pondVersion = digest([pondAnalytics, files.get(pondStylePath), files.get('/hydroponic/style.css'), files.get('/hydroponic/share.js')].join('\n')).slice(0, 12);
+  const pondBundle = await build({absWorkingDir: root, entryPoints: [pondViewPath.slice(1)], bundle: true, minify: true,
+    write: false, format: 'esm', target: 'es2022', legalComments: 'none', logLevel: 'silent'});
+  const pondView = pondBundle.outputFiles[0].text.replace(/[ \t]+$/gm, '').replace(/^ +(?=\t)/gm, '');
+  const pondViewVersion = digest(pondView).slice(0, 12);
+  files.set(pondViewPath, pondView);
+  const pondLoader = lf(await readFile(join(root, '.' + pondLoaderPath), 'utf8'))
+    .replace('./pond-view.js', `./pond-view.js?v=${pondViewVersion}`);
+  files.set(pondLoaderPath, pondLoader);
+  const pondVersion = digest([pondAnalytics, pondLoader, files.get(pondStylePath), files.get('/hydroponic/style.css'), files.get('/hydroponic/share.js')].join('\n')).slice(0, 12);
   addPage(pondArticlePath, pondArticlePage(pondVersion));
 
   const shareVersion = digest(files.get('/hydroponic/share.js')).slice(0,12);
