@@ -1,7 +1,7 @@
 import {track} from '../hydroponic/analytics.js';
 import {advance, canSow, dayFormat, describePlots, endOfDemo, harvestDay, makePlan, makeRun, monthDate, monthDays,
-  planQuery, plantBatch, plotPath, readyCount, scenario, countFormat, shortMonth} from './singkong-model.js?v=1d343723a12b';
-import {calendarRows, capacityNote, metrics, phaseLabel, planGrid, plotName} from './singkong-markup.js?v=1d343723a12b';
+  planQuery, plantBatch, plotPath, readyCount, scenario, countFormat, shortMonth} from './singkong-model.js?v=d8cb4e4fc775';
+import {calendarRows, capacityNote, metrics, phaseLabel, planGrid, plotName} from './singkong-markup.js?v=d8cb4e4fc775';
 
 const get = id => document.getElementById(`cassava-${id}`);
 const form = get('form');
