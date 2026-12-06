@@ -60,7 +60,7 @@ export function pondArticlePage(assetVersion) {
         <figure>
           <img id="pond-model-poster" src="${cover}" width="1440" height="810" alt="Render 3D kolam ikan beton arang dengan tiga tingkat berjajar dan dua deretan pancuran pipa" fetchpriority="high" decoding="async">
           <div id="pond-model-stage" class="pond-model-stage" hidden></div>
-          <figcaption id="pond-model-caption" class="small">Render konsep dengan beton arang doff. Mainkan animasi untuk melihat air mengalir di dua turunan.</figcaption>
+          <figcaption id="pond-model-caption" class="small">Render konsep kolam tiga tingkat dengan beton arang doff.</figcaption>
         </figure>
         <script type="module" src="/kolam-ikan/model-loader.js?v=${assetVersion}"></script>
       </section>
