@@ -8,6 +8,7 @@ import {articles} from '../hydroponic/articles.js';
 import {calculateDesign} from '../hydroponic/engine.js';
 import {posterSvg} from '../hydroponic/drawings.js';
 import {aquaponicPage, articlePage, articleUrl, designPage, designUrl, galleryPage, homepageFragment, plannerPage, posterUrl} from '../hydroponic/pages.js';
+import {pondArticlePage, pondArticlePath, pondHome, pondImages} from '../kolam-ikan/pages.js';
 import {cassavaDesignPage, cassavaGuidePage, cassavaHome} from '../tanam-di-tanah/pages.js';
 import {coverPath, guidePath, plotPath} from '../tanam-di-tanah/singkong-model.js';
 
@@ -46,7 +47,7 @@ async function readDesigns() {
   return [first, ...models.filter(model => model !== first)];
 }
 
-const homeHead = version => `  <link rel="stylesheet" href="/hydroponic/home.css">\n  <link rel="stylesheet" href="/hydroponic/share.css">\n  <script type="module" src="/hydroponic/share.js?v=${version}"></script>`;
+const homeHead = (shareVersion, analyticsVersion) => `  <link rel="stylesheet" href="/hydroponic/home.css">\n  <link rel="stylesheet" href="/hydroponic/share.css">\n  <script type="module" src="/hydroponic/share.js?v=${shareVersion}"></script>\n  <script type="module" src="/hydroponic/analytics.js?v=${analyticsVersion}"></script>`;
 const homeNames = {
   '/index.html': ['Home Food Production & 3D Farming Game', 'Plan hydroponics, aquaponics or a cassava garden, print real-size plans, and play MyFarmTwin, a 3D farm game set in tropical Indonesia.'],
   '/id/index.html': ['Produksi Pangan Mandiri & Game Pertanian 3D', 'Rancang dan cetak denah hidroponik, akuaponik, atau kebun singkong. Coba simulasi produksi pangan mandiri dan game pertanian 3D MyFarmTwin.']
@@ -109,12 +110,25 @@ export async function buildHydroponic() {
   addPage(plotPath,cassavaDesignPage(groundVersion));
   addPage(guidePath,cassavaGuidePage(groundVersion));
 
+  const pondAnalyticsPath = '/kolam-ikan/article-analytics.js';
+  const pondStylePath = '/kolam-ikan/article.css';
+  const analyticsVersion = digest(files.get('/hydroponic/analytics.js')).slice(0, 12);
+  const pondAnalytics = lf(await readFile(join(root, '.' + pondAnalyticsPath), 'utf8'))
+    .replace("../hydroponic/analytics.js", `../hydroponic/analytics.js?v=${analyticsVersion}`);
+  files.set(pondAnalyticsPath, pondAnalytics);
+  files.set(pondStylePath, lf(await readFile(join(root, '.' + pondStylePath), 'utf8')));
+  for (const path of pondImages) files.set(path, await readFile(join(root, '.' + path)));
+  const pondVersion = digest([pondAnalytics, files.get(pondStylePath), files.get('/hydroponic/style.css'), files.get('/hydroponic/share.js')].join('\n')).slice(0, 12);
+  addPage(pondArticlePath, pondArticlePage(pondVersion));
+
   const shareVersion = digest(files.get('/hydroponic/share.js')).slice(0,12);
   for (const [path, [title, description]] of Object.entries(homeNames)) {
     const current = lf(await readFile(join(dist, `.${path}`), 'utf8'));
     const english = path === '/index.html';
-    const withHead = upsertBlock(current, 'hydro-assets', homeHead(shareVersion), '</head>');
-    const withSection = upsertBlock(withHead, 'hydro-gallery', homepageFragment(examples,english,cassavaHome(english)), '<main id="main" class="home-main">', false);
+    const withHead = upsertBlock(current, 'hydro-assets', homeHead(shareVersion, analyticsVersion), '</head>');
+    const cassava = cassavaHome(english);
+    const food = {...cassava, tile: pondHome(english) + cassava.tile};
+    const withSection = upsertBlock(withHead, 'hydro-gallery', homepageFragment(examples, english, food), '<main id="main" class="home-main">', false);
     const updated = withSection.replace(/<title>[^<]*<\/title>/, `<title>MyFarmTwin — ${title.replaceAll('&', '&amp;')}</title>`)
       .replace(/(<meta name="description" content=")[^"]*/, `$1${description}`)
       .replace(/(<meta property="og:title" content=")[^"]*/, `$1MyFarmTwin — ${title.replaceAll('&', '&amp;')}`)
@@ -124,7 +138,7 @@ export async function buildHydroponic() {
   }
 
   const sitemap = lf(await readFile(join(dist, 'sitemap.xml'), 'utf8'));
-  const publicPaths = ['/hydroponic/', ...examples.map(model => designUrl(model.design.id)), ...articles.map(article => articleUrl(article.id)), plotPath,guidePath];
+  const publicPaths = ['/hydroponic/', ...examples.map(model => designUrl(model.design.id)), ...articles.map(article => articleUrl(article.id)), plotPath, guidePath, pondArticlePath];
   files.set('/sitemap.xml', upsertBlock(sitemap, 'hydro-pages', publicPaths.map(path => `  <url><loc>https://myfarmtwin.com${path}</loc></url>`).join('\n'), '</urlset>'));
 
   files.set('/hydroponic/build-info.json', `${JSON.stringify({schema: 1, designs: examples.map(model => ({id: model.design.id, revision: model.design.revision, holes: model.holeCount})),
