@@ -170,8 +170,6 @@ export function createPondView(host, onContextChange) {
 
   let elapsed = 0;
   let previous = 0;
-  let frame = 0;
-  let inView = false;
   let moving = false;
   let available = true;
 
@@ -201,22 +199,21 @@ export function createPondView(host, onContextChange) {
   }
 
   function tick(now) {
-    frame = 0;
+    const bounds = host.getBoundingClientRect();
+    if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) {
+      previous = 0;
+      return;
+    }
     elapsed += previous ? Math.min((now - previous) / 1000, .05) : 0;
     previous = now;
     update();
     render();
-    syncAnimation();
   }
 
   function syncAnimation() {
-    if (moving && inView && available && !document.hidden) {
-      if (!frame) frame = requestAnimationFrame(tick);
-    } else {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      previous = 0;
-    }
+    const active = moving && available && !document.hidden;
+    previous = 0;
+    renderer.setAnimationLoop(active ? tick : null);
   }
 
   function resize() {
@@ -233,10 +230,6 @@ export function createPondView(host, onContextChange) {
   orbit.addEventListener('change', render);
   host.append(canvas);
   new ResizeObserver(resize).observe(host);
-  new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    syncAnimation();
-  }).observe(host);
   document.addEventListener('visibilitychange', syncAnimation);
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();

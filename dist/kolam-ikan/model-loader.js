@@ -13,7 +13,7 @@ start.addEventListener('click', async () => {
   start.disabled = true;
   status.textContent = 'Memuat model kolam…';
   try {
-    const {createPondView} = await import('./pond-view.js?v=3309fc982ad4');
+    const {createPondView} = await import('./pond-view.js?v=add25f196507');
     stage.hidden = false;
     const view = createPondView(stage, available => {
       stage.hidden = !available;
