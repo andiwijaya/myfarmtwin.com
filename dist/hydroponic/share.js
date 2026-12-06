@@ -34,11 +34,12 @@ document.addEventListener('click', event => {
   if (!button) return;
   const path = button.dataset.sharePath;
   const cassavaArticle = path === '/tanam-di-tanah/artikel/panen-singkong-harian/';
+  const isArticle = cassavaArticle || path === '/kolam-ikan/artikel/kolam-bertingkat-1x2/';
   const cassavaDesign = /^\/tanam-di-tanah\/desain\/singkong\/(\?[a-z0-9.%=&+_-]+)?$/.test(path);
-  if (!cassavaArticle && !cassavaDesign && !/^\/hydroponic\/desain\/[a-z0-9-]+\/$/.test(path)) return;
+  if (!isArticle && !cassavaDesign && !/^\/hydroponic\/desain\/[a-z0-9-]+\/$/.test(path)) return;
   trigger = button;
-  heading.textContent = cassavaArticle ? labels.article : labels.heading;
-  linkLabel.textContent = cassavaArticle ? labels.articleLink : labels.link;
+  heading.textContent = isArticle ? labels.article : labels.heading;
+  linkLabel.textContent = isArticle ? labels.articleLink : labels.link;
   designName.textContent = button.dataset.shareTitle;
   field.value = `https://myfarmtwin.com${path}`;
   status.textContent = '';
