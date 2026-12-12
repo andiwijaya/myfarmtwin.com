@@ -95,6 +95,16 @@ test('interior centres on a resident from the near side of the posts after every
  }
 }));
 
+test('small village props are viewed from above adjacent structures, sign face at centre',()=>withWorld(w=>{
+ for(const kind of ['sign','hive','lantern']){
+  w.items.set(kind,{id:kind,kind,x:-12,z:8,rotation:0});
+  w.focus(kind,false);settle(w);
+  assert.ok(w.camera.position.y>4);
+  assert.ok(w.camera.position.distanceTo(w.controls.target)<6);
+  if(kind==='sign')assert.equal(w.controls.target.y,1.31);
+ }
+}));
+
 test('each area and interior has an independent projection without changing farm keys',()=>{
  const s=storage(),garden=pose(),barn={...pose('barn',2),position:[22,16,28],fov:50,zoom:1.2},inside={...pose('inside:market',3),position:[-4,2,16],target:[-4,1,14],fov:54,anchor:{id:'market',x:-4,z:14,rotation:0}};
  for(const p of [garden,barn,inside])assert.equal(writeCameraViewPreference(s,p),true);

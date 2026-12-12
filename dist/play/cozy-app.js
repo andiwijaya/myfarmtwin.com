@@ -764,7 +764,15 @@ function sitePanel(t){
  if(p){
   stat(root,name(p.good),t.stock+' / 12');
   stat(root,L('Produksi','Yield'),'+'+p.count+' · '+t.work+'/'+p.hours+' h');
-  root.append(node('p',L('Perlu air. Lebah membantu pohon buah sekali per 12 jam.','Needs water. Bees aid fruit trees once per 12 h.')));
+  const pause=!t.on?L('Produksi berhenti. Pilih Aktifkan.','Production paused. Choose Enable.'):
+   t.stock+p.count>12?L('Ruang kurang. Ambil hasil lebih dulu.','Collect the stored goods to make room.'):
+   !t.water?L('Isi air untuk melanjutkan.','Refill water to resume.'):
+   kind==='ducks'&&t.feed<10?L('Tambahkan pakan agar bebek bertelur.','Add feed so the ducks can lay eggs.'):'';
+  if(pause)root.append(node('p',pause,'notice'));
+  const hint=kind==='ducks'?L('Bebek memakai 10 g pakan per jam. Sediakan air minum.','Ducks eat 10 g of feed each hour. Keep drinking water available.'):
+   kind==='hive'?L('Lebah membantu pohon buah selama kotak aktif, berair dan berisi kurang dari 6 madu.','Bees help fruit trees while the hive is on, has water and holds fewer than 6 honey.'):
+   L('Jaga persediaan air. Lebah bisa mempercepat pertumbuhan buah setiap 12 jam.','Keep water available. Bees can speed up fruit growth every 12 hours.');
+  root.append(node('p',hint));
   if(t.stock){add(L('Ambil 1','Take 1'),'take',undefined,1);add(L('Ambil semua','Take all'),'take',undefined,12,'primary');}
  }
  if(kind==='composter'){

@@ -68,7 +68,7 @@ export class VillageScene{
   let marker=this.markers.get(key);
   if(marker&&marker.userData.text!==label){this.drop(key,marker);marker=undefined;}
   if(!marker){
-   const pin=key.startsWith('plot.');
+   const pin=key.startsWith('plot.'),nameplate=key.startsWith('sign.');
    const canvas=document.createElement('canvas');canvas.width=pin?80:320;canvas.height=80;
    const ctx=canvas.getContext('2d');if(!ctx)return;
    if(pin){
@@ -83,9 +83,10 @@ export class VillageScene{
    ctx.fillText(label,160,37,290);
    }
    const map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace;
-   marker=new Sprite(new SpriteMaterial({map,depthWrite:false,depthTest:!pin,toneMapped:false}));
+   marker=new Sprite(new SpriteMaterial({map,depthWrite:false,depthTest:!pin&&!nameplate,toneMapped:false}));
    marker.userData.text=label;
    if(pin){marker.center.set(.5,0);marker.renderOrder=12;}
+   if(nameplate)marker.renderOrder=11;
    this.signs.add(marker);this.markers.set(key,marker);
   }
   marker.userData.entityId=entity;marker.position.set(point.x,y,point.z);marker.scale.set(key.startsWith('plot.')?size:size*4,size,1);
@@ -139,7 +140,7 @@ export class VillageScene{
    const group=this.world.entities.get(t.id),item=items.find(p=>p.id===t.id);
    if(!group||!item)continue;
    appearance(group,t,s,this.world);
-   if(t.kind==='sign')this.sign(t.id,t.id,t.label||'MyFarmTwin',worldPoint(item,0,.09),1.31,.37);
+   if(t.kind==='sign')this.sign('sign.'+t.id,t.id,t.label||'MyFarmTwin',worldPoint(item,0,0),1.31,.37);
    if(['hive','ducks','aqua','hydro','greenhouse'].includes(t.kind)){
     /** @type {any[]} */const parts=[];
     group.traverse((/** @type {any} */node)=>{if(/^(?:(?:bee|duck)_\d+|flow|tilapia)(?:_\d+)?$/.test(node.name))parts.push(node);});

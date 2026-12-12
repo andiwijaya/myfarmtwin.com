@@ -538,6 +538,12 @@ export class CozyWorld{
     else{
      const size=BUILDING_SIZES[/** @type {keyof typeof BUILDING_SIZES} */(item.kind)];
      offset=size?v(size[0]*.95,size[0]*.75,size[1]*1.4):v(4,5,6);
+     const prop=VILLAGE_CATALOG[item.kind];
+     if(prop&&prop.width<=2.5&&prop.depth<=2.5&&prop.category!=='grow'){
+      const sign=item.kind==='sign';
+      point.y=sign?1.31:1.02;
+      offset=v(sign?0:1.18,3.83,3.37);
+     }
     }
     offset.applyAxisAngle(UP,item.rotation);
    }
