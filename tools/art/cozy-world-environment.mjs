@@ -148,6 +148,11 @@ export function createPond(){
  surface(rim,'rounded_hand_trowelled_pond_wall',M.plaster,p,uv,idx);
  roundedSheet(root,'pond_lined_floor',M.liner,10.57,8.57,.65,.119);
  const water=group(root,'water_contents');roundedSheet(water,'water_surface',M.pondWater,10.75,8.75,.76,.52,{ripple:true});
+ const sheet=water.getObjectByName('water_surface');
+ const a=sheet.geometry.attributes.position,c=[];
+ for(let i=0;i<a.count;i++)c.push(...(i===0?[.27,.55,.67]:[.78,1,.86]));
+ sheet.geometry.setAttribute('color',new Float32BufferAttribute(c,3));
+ sheet.material=sheet.material.clone();sheet.material.userData={...M.pondWater.userData};sheet.material.vertexColors=true;
  const equipment=group(root,'equipment');
  // Visible supply, screened filter, drain and access platform connect gameplay
  // to actual facilities instead of floating decorative icons.
@@ -200,9 +205,30 @@ export function createFarVegetation(){
  const root=group(null,'vegetation_templates_far');root.userData={lod:'far',authoredReduction:true};
  const banana=group(root,'banana');loftY(banana,'far_banana_stem',M.stem,[[0,0,0,.19,.18],[1.3,.03,0,.14,.14],[2.3,.08,0,.08,.08]],8);
  for(let i=0;i<6;i++){const a=i*2.4,len=1.6+(i%3)*.28;blade(banana,'far_banana_blade',i%2?M.leaf:M.leafLight,[.08,2.15+(i%3)*.13,0],[Math.cos(a)*len,2.05+(i%4)*.18,Math.sin(a)*len],.3,.5,5);}
- const palm=group(root,'palm');loftY(palm,'far_curved_palm_trunk',M.timber,[[0,0,0,.2,.2],[2,.16,.03,.15,.15],[4,.38,.03,.1,.1]],8);
- for(let i=0;i<7;i++){const a=i*Math.PI*2/7,start=[.38,4,.03],end=[.38+Math.cos(a)*2.1,3.8,Math.sin(a)*2.1];tube(palm,'far_palm_frond_spine',M.stem,[start,[.38+Math.cos(a),4.5,Math.sin(a)],end],.025,.004,5,6);for(let j=1;j<=4;j++){const t=j/5,cx=.38+Math.cos(a)*2.1*t,cz=Math.sin(a)*2.1*t,cy=4+Math.sin(t*Math.PI)*.5-.2*t;for(const s of [-1,1])blade(palm,'far_palm_leaflet',M.leaf,[cx,cy,cz],[cx+Math.cos(a+s*1.1)*.6*(1-t*.6),cy-.2,cz+Math.sin(a+s*1.1)*.6*(1-t*.6)],.05,.05,3);}}
+ // Three profiles remain legible at the wide farm camera.
+ for(let shape=0;shape<3;shape++){
+  const palm=group(root,shape?'palm_'+shape:'palm');
+  const h=[4.35,3.65,5.35][shape],lean=[.48,-.16,.76][shape];
+  loftY(palm,'far_curved_palm_trunk',M.timber,[[0,0,0,.24,.22],[h*.5,lean*.39,.03,.16,.16],[h,lean,.03,.12,.12]],8);
+  for(let i=0;i<11;i++){
+   const a=i*2.39996+shape*.6,len=1.85+(i%4)*.21,drop=i%3===0?-.45:.25+(i%3)*.41;
+   const base=[lean,h,.03],end=[lean+Math.cos(a)*len,h-drop,Math.sin(a)*len];
+   blade(palm,'far_palm_frond',i%3?M.leaf:M.leafLight,base,end,.32+.045*shape,.58,7,{taper:.79,fold:.29});
+   for(const s of [-1,1])for(let j=1;j<=4;j++){
+    const t=j/5,cx=lean+Math.cos(a)*len*t,cz=Math.sin(a)*len*t,cy=h+Math.sin(t*Math.PI)*.56-drop*t;
+    blade(palm,'far_palm_leaflet',M.leaf,[cx,cy,cz],[cx+Math.cos(a+s*1.11)*.62,cy-.3,cz+Math.sin(a+s*1.11)*.62],.108,.045,3);
+   }
+  }
+  for(const a of [0,2,4])round(palm,'coconut',M.timber,lean+Math.cos(a)*.19,h-.14,Math.sin(a)*.19,.14,.18,.14,6);
+ }
+
  const grass=group(root,'grass');for(let i=0;i<7;i++){const a=i*2.4,r=(i%5)*.02;blade(grass,'far_grass_blade',M.leaf,[Math.cos(a)*r,0,Math.sin(a)*r],[Math.cos(a)*(.13+r),.16+(i%4)*.06,Math.sin(a)*(.13+r)],.02,.035,3);}
+ const flowers=group(root,'verge_flowers');
+ for(let i=0;i<5;i++){
+  const x=.28*Math.cos(i*2.4),z=.28*Math.sin(i*2.4),h=.21+(i%3)*.074;
+  beam(flowers,'sprig',M.stem,[x,0,z],[x,h,z],.014,4);
+  round(flowers,'blossom',i%2?M.yellow:M.plaster,x,h,z,.063,.039,.059,5);
+ }
  const shrub=group(root,'shrub');for(let i=0;i<5;i++){const a=i*2.4;beam(shrub,'far_shrub_branch',M.timber,[0,0,0],[Math.cos(a)*.35,.5+(i%3)*.13,Math.sin(a)*.35],.015,5);for(let j=0;j<3;j++)blade(shrub,'far_shrub_leaf',M.leaf,[Math.cos(a)*.2,.3+j*.1,Math.sin(a)*.2],[Math.cos(a+j)*.6,.4+j*.1,Math.sin(a+j)*.6],.11,.06,3);}
  return root;
 }

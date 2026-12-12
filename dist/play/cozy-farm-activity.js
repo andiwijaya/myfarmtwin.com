@@ -124,6 +124,8 @@ export class FarmActivity{
   /** @type {Record<string,number>} */this.completed={};
   /** @type {Record<string,number>} */this.completedSites={};
   this.waterTrips=0;
+  /** @type {WorkerJob[]} */this.requests=[];
+  /** @type {Set<Worker>} */this.assigned=new Set();
   /** @type {FoodOrder|null} */this.mealOrder=null;
   /** @type {Placement|undefined} */this.mealMarket=undefined;
   /** @type {MealRun|null} */this.mealRun=null;
@@ -137,6 +139,7 @@ export class FarmActivity{
   const layoutChanged=this.layoutKey!==nextLayout,homeChanged=this.homeKey!==nextHome;
   if(layoutChanged){
    this.layoutKey=nextLayout;
+   this.requests.length=0;this.assigned.clear();
    this.routes=new WorkerRoutes(items,Boolean(house));
    this.jobs.sites=workerSites(items,this.routes);
   }
@@ -150,6 +153,7 @@ export class FarmActivity{
   const hour=tick%24,day=hour>=COZY_MORNING_HOUR&&hour<HOME_END_HOUR;
   const first=this.daylight===null,changed=this.daylight!==day;
   this.daylight=day;
+  if(!day){this.requests.length=0;this.assigned.clear();}
   const meal=order?.pickup?order:null;
   const sameMeal=sameFoodOrder(this.mealOrder,meal);
   const restartMeal=layoutChanged||homeChanged||this.mealOrder?.pickup==='carrying'&&meal?.pickup==='requested';
@@ -261,10 +265,11 @@ export class FarmActivity{
 
  /** @param {Worker} worker @param {boolean} [starting] */
  choose(worker,starting=false){
+  this.assigned.delete(worker);
   worker.headingHome=false;
   worker.atDoor=false;
   const occupied=this.workers.flatMap(other=>other!==worker&&other.node.visible&&other.job?[other.job]:[]);
-  const job=this.jobs.assign(occupied,worker.index,worker.job?.site.id);
+  const job=(!starting&&this.reserve(worker))||this.jobs.assign(occupied,worker.index,worker.job?.site.id);
   worker.job=job;
   if(!job){
    if(starting)put(worker.node,this.home.approach);
@@ -466,6 +471,7 @@ export class FarmActivity{
 
  /** @param {number} delta @param {boolean} reducedMotion */
  update(delta,reducedMotion){
+  if(this.requests.length&&this.daylight)this.dispatch();
   if(this.daylight===null)return;
   if(this.mealOrder&&!this.mealRun&&(this.mealRetry-=delta)<=0&&this.world.options?.canDeliverFood?.()!==false){
    this.mealRetry=1;
@@ -516,6 +522,49 @@ export class FarmActivity{
   this.world.host.dataset.workerWaterTrips=String(this.waterTrips);
  }
 
+ /** @param {string} id @param {'market'|'tend'|'water'} mode */
+ request(id,mode){
+  if(!this.daylight)return;
+  const site=this.jobs.sites.find(s=>s.id===id);
+  if(!site||this.requests.some(q=>q.site===site&&q.mode===mode))return;
+  if(this.requests.length<6)this.requests.push({site,mode});
+  this.dispatch();
+ }
+ /** @param {Worker} worker */
+ reserve(worker){
+  const others=this.workers.filter(w=>worker!==w);
+  const index=this.requests.findIndex(job=>others.every(w=>w.job?.site!==job.site&&(job.mode!=='water'||w.job?.mode!=='water')));
+  if(index<0)return null;
+  this.assigned.add(worker);
+  return this.requests.splice(index,1)[0];
+ }
+ /** @param {string} id */
+ welcome(id){
+  const worker=this.workers.find(w=>w.node.visible&&w.job?.mode!=='water'&&!w.atDoor);
+  const site=this.jobs.sites.find(s=>s.id===id);
+  if(!site||!worker||this.mealRun||!this.daylight)return;
+  put(worker.node,site.approach);face(worker.node,site.facing);
+  worker.job={site,mode:'tend'};equip(worker,'none');
+  this.hold(worker,4.3,'choose','tend');
+ }
+ dispatch(){
+  if(!this.daylight||!this.requests.length)return;
+  const job=this.requests[0];
+  const point=job.mode==='water'?pumpApproach:job.site.approach;
+  const candidates=this.workers.flatMap(worker=>{
+   if(this.assigned.has(worker)||!worker.node.visible||worker.atDoor||worker.headingHome||
+     this.mealRun?.worker===worker||worker.job?.mode==='water'||['fill','pour','tend'].includes(worker.active))return [];
+   if(this.workers.some(w=>w!==worker&&(w.job?.site===job.site||job.mode==='water'&&w.job?.mode==='water')))return [];
+   const path=this.routes.route(worker.node.position,point);
+   const end=path.at(-1);
+   if(!end||Math.hypot(end.x-point.x,end.z-point.z)>.15)return [];
+   return [{worker,distance:path.reduce((sum,p,i)=>{
+    const a=path[i-1]??worker.node.position;
+    return sum+Math.hypot(a.x-p.x,a.z-p.z);
+   },0)}];
+  }).sort((a,b)=>a.distance-b.distance);
+  if(candidates.length)this.choose(candidates[0].worker);
+ }
  audit(){
   const summary=this.workers.map(worker=>{
    if(!worker.node.visible)return {action:'indoors',destination:'house',mode:null,site:null};

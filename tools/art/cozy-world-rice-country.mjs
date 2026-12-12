@@ -1,12 +1,13 @@
 import {Float32BufferAttribute,MathUtils} from 'three';
-import {M,beam,clamp,group,material,mix,noise,round,smoothNoise,surface,textures} from './cozy-world-common.mjs';
+import {M,beam,box,clamp,group,material,mix,noise,round,smoothNoise,surface,textures} from './cozy-world-common.mjs';
 import {png} from './glb-prototype-export.mjs';
 
 export const COUNTRY_EDGE={x:55,z:44,y:-.38};
 
 export function pastureTint(x,z){
- const t=Math.min(1,.94+(smoothNoise(x*.08+12,z*.08+8)-.5)*.13);
- return [t,t*.998,t*.975];
+ const patch=smoothNoise(x*.092+12,z*.074+8)*.72+smoothNoise(x*.37,z*.37)*.28;
+ const shade=[.57,.77,.63],sun=[.94,.98,.80],straw=[1,.89,.64];
+ return patch<.55?mix(shade,sun,MathUtils.smoothstep(patch,.14,.55)):mix(sun,straw,MathUtils.smoothstep(patch,.55,.91));
 }
 
 const xLines=[-258,-234,-211,-186,-164,-143,-120,-97,-77,-55,-38,-23,-10,0,11,24,39,55,76,96,120,144,166,188,210,234,258];
@@ -204,4 +205,20 @@ export function createRiceCountry(root){
  const grid=xLines.map(x=>zLines.map(z=>groundPoint(x,z)));
  buildLowlands(root,grid);
  buildMountains(root,grid);
+ // Small hamlets sit along remote paddy banks, beyond the playable boundary.
+ const hamlet=group(root,'rice_country_villages');
+ for(const [ix,iz] of [[8,6],[12,7],[16,7],[19,12],[20,16],[15,18],[10,17],[6,15],[6,10]]){
+  const [x,y,z]=grid[ix][iz];
+  for(let i=0;i<3;i++){
+   const cx=x+(i-1)*7.7,cz=z+Math.sin(ix+i)*2.9,h=2.45+(ix+i)%3*.43;
+   box(hamlet,'raised_base',M.timber,cx,y-.32,cz,6.24,2.5,5);
+   box(hamlet,'walls',i===1?M.bamboo:M.plaster,cx,y+.82+h*.5,cz,6,h,4.6);
+   for(const side of [-1,1]){
+    const roof=box(hamlet,'clay_gable',i===0?M.timber:M.terracotta,cx,y+h+1.58,cz+side*1.4,7.25,.2,3.43);
+    roof.rotation.x=side*.49;
+    box(hamlet,'vent',M.timber,cx-1.56,y+h*.48+1,cz+side*2.32,.94,1.05,.09);
+    box(hamlet,'door',M.teal,cx+.7,y+1.89,cz+side*2.32,1.12,2.15,.1);
+   }
+  }
+ }
 }

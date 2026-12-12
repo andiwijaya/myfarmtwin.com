@@ -51,6 +51,29 @@ function simulate(activity,seconds,reduced=false){
  for(let t=0;t<seconds;t+=.2)activity.update(.2,reduced);
 }
 
+test('two coordinated workers reserve the pump, drop moved targets and respect night',()=>{
+ const world=testWorld(),activity=new FarmActivity(world,randomFrom(42));
+ const items=stockedFarm();
+ try{
+  activity.sync(7,items,1);
+  const beds=activity.jobs.sites.filter(s=>s.kind==='field').slice(0,2);
+  assert.equal(beds.length,2);
+  for(const site of beds)activity.request(site.id,'water');
+  for(let i=0;i<650;i++){
+   activity.update(.2,false);
+   assert.ok(activity.workers.filter(w=>w.job?.mode==='water').length<=1);
+  }
+  for(const site of beds)assert.ok(activity.completedSites[site.id]);
+  activity.request(beds[0].id,'tend');
+  activity.sync(8,items.filter(it=>it.id!==beds[0].id),1);
+  assert.equal(activity.requests.length,0);
+  activity.sync(23,items,1);activity.request(beds[1].id,'water');
+  simulate(activity,80);
+  assert.equal(activity.requests.length,0);
+  assert.ok(activity.workers.every(w=>!w.node.visible));
+ }finally{activity.dispose();}
+});
+
 function randomFrom(seed){
  return ()=>{
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;

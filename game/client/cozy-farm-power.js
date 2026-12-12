@@ -13,6 +13,15 @@ const station={x:33.1,z:-36.5,rotation:0};
 const litFacilities=new Set(['barn','coop','goatShelter','market','pond']);
 const lightsOnHour=18;
 
+/** @param {{x:number,y:number,z:number}} eye @param {{x:number,y:number,z:number}} target @param {Waypoint} point */
+export function lampObstructs(eye,target,point){
+ const dx=target.x-eye.x,dz=target.z-eye.z,n=dx*dx+dz*dz;
+ if(n<.01)return false;
+ const u=((point.x-eye.x)*dx+(point.z-eye.z)*dz)/n;
+ return u>0&&u<1.03&&eye.y+(target.y-eye.y)*u<point.y+4.8&&
+  Math.hypot(eye.x+dx*u-point.x,eye.z+dz*u-point.z)<.67+1.72*u;
+}
+
 /** @param {Placement[]} items @param {number} houseLevel @param {(point:Waypoint)=>boolean} [overRoad] */
 export function farmLampSites(items,houseLevel,overRoad=()=>false){
  const house=items.find(item=>item.kind==='house');
@@ -130,6 +139,8 @@ export class FarmPower{
 
  /** @param {number} delta @param {boolean} reduced */
  update(delta,reduced){
+  const target=this.world.controls?.target;
+  if(target)for(const lamp of this.lamps)lamp.model.visible=!lampObstructs(this.world.camera.position,target,lamp.site.point);
   if(this.rotor&&!reduced)this.rotor.rotation.z=(this.rotor.rotation.z+delta*1.12)%(Math.PI*2);
   if(this.night&&(this.lightUpdate-=delta)<=0){
    this.lightUpdate=.45;

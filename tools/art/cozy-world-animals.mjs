@@ -49,8 +49,8 @@ export function createChicken({far=false}={}){
  const times=[0,.35,.7],animations=[
   {name:'idle',tracks:[rotation('head',[0,1,0],[0,.13,-.09,0],[0,1,2.4,4]),rotation('tail',[1,0,0],[0,.04,-.04,0],[0,1.3,2.8,4]),rotation('wing_left',[1,0,0],[0,-.025,0],[0,2,4])]},
   {name:'walk',tracks:[rotation('leg_left',[0,0,1],[-.32,.32,-.32],times),rotation('leg_right',[0,0,1],[.32,-.32,.32],times),translation('head',[[.13,.19,0],[.155,.177,0],[.13,.19,0]],times)]},
-  {name:'eat',tracks:[rotation('neck',[0,0,1],[0,-1.80,-1.68,-1.8,0],[0,.45,.6,.8,1.5]),rotation('head',[0,0,1],[0,.18,.26,.18,0],[0,.45,.6,.8,1.5])]},
-  {name:'drink',tracks:[rotation('neck',[0,0,1],[0,-1.85,-1.77,-1.85,-1.66,0],[0,.8,1.2,1.6,2.2,3]),rotation('head',[0,0,1],[0,.25,.17,.25,.16,0],[0,.8,1.2,1.6,2.2,3])]},
+  {name:'eat',tracks:[translation('neck',[[.12,.43,0],[.12,.379,0],[.12,.39,0],[.12,.379,0],[.12,.43,0]],[0,.45,.6,.8,1.5]),rotation('neck',[0,0,1],[0,-1.80,-1.68,-1.8,0],[0,.45,.6,.8,1.5]),rotation('head',[0,0,1],[0,.18,.26,.18,0],[0,.45,.6,.8,1.5])]},
+  {name:'drink',tracks:[translation('neck',[[.12,.43,0],[.12,.384,0],[.12,.39,0],[.12,.384,0],[.12,.43,0]],[0,.8,1.2,1.6,3]),rotation('neck',[0,0,1],[0,-1.85,-1.77,-1.85,-1.66,0],[0,.8,1.2,1.6,2.2,3]),rotation('head',[0,0,1],[0,.25,.17,.25,.16,0],[0,.8,1.2,1.6,2.2,3])]},
   {name:'rest',tracks:[translation('chicken',[[0,0,0],[0,-.123,0],[0,-.123,0],[0,0,0]],[0,1,5,6]),...['left','right'].flatMap(side=>[rotation('leg_'+side,[0,0,1],[0,-1.1,-1.1,0],[0,1,5,6]),rotation('shank_'+side,[0,0,1],[0,2.2,2.2,0],[0,1,5,6]),rotation('foot_'+side,[0,0,1],[0,-1.1,-1.1,0],[0,1,5,6])]),rotation('head',[0,1,0],[0,-.25,-.22,0],[0,1,5,6])]}
  ];groundRest(root,animations);return{root,animations};
 }
@@ -106,8 +106,8 @@ export function createGoat({kid=false,far=false}={}){
  const t=[0,.45,.9],animations=[
   {name:'idle',tracks:[rotation('head',[0,0,1],[0,.018,-.016,0],[0,1.6,3.3,5]),rotation('tail',[1,0,0],[0,.2,-.15,0],[0,1.7,3.7,5]),rotation('ear_left',[0,0,1],[0,.08,0],[0,2.4,5])]},
   {name:'walk',tracks:['front_left','front_right','rear_left','rear_right'].map((name,i)=>rotation('leg_'+name,[0,0,1],[i===0||i===3?-.25:.25,i===0||i===3?.25:-.25,i===0||i===3?-.25:.25],t))},
-  {name:'eat',tracks:[rotation('neck',[0,0,1],[0,-1.05,-1.0,-1.05,0],[0,.8,1.5,2.2,3]),rotation('head',[0,0,1],[0,-.12,-.16,-.12,0],[0,.8,1.5,2.2,3]),rotation('tail',[1,0,0],[0,.12,0],[0,1.5,3])]},
-  {name:'drink',tracks:[rotation('neck',[0,0,1],[0,-1.15,-1.10,-1.15,-1.1,0],[0,.8,1.2,1.6,2.2,3]),rotation('head',[0,0,1],[0,-.05,-.08,-.05,-.03,0],[0,.8,1.2,1.6,2.2,3])]},
+  {name:'eat',tracks:[rotation('neck',[0,0,1],kid?[0,-.52,-.48,-.52,0]:[0,-1.08,-1.04,-1.08,0],[0,.8,1.5,2.2,3]),rotation('head',[0,0,1],[0,-.12,-.16,-.12,0],[0,.8,1.5,2.2,3]),rotation('tail',[1,0,0],[0,.12,0],[0,1.5,3])]},
+  {name:'drink',tracks:[rotation('neck',[0,0,1],kid?[0,-.57,-.53,-.57,-.53,0]:[0,-1.1,-1.08,-1.1,-1.08,0],[0,.8,1.2,1.6,2.2,3]),rotation('head',[0,0,1],[0,-.05,-.08,-.05,-.03,0],[0,.8,1.2,1.6,2.2,3])]},
   {name:'rest',tracks:[translation(root.name,[[0,0,0],[0,-.315*s,0],[0,-.315*s,0],[0,0,0]],[0,1,5,6]),...['front_left','front_right','rear_left','rear_right'].flatMap(label=>{const rear=label.startsWith('rear'),upper=rear?1.2:-1.3,lower=rear?-3:2.3,foot=-(upper+lower);return[rotation('leg_'+label,[0,0,1],[0,upper,upper,0],[0,1,5,6]),rotation('lower_'+label,[0,0,1],[0,lower,lower,0],[0,1,5,6]),rotation('foot_'+label,[0,0,1],[0,foot,foot,0],[0,1,5,6])];}),rotation('neck',[0,0,1],[0,-.15,-.15,0],[0,1,5,6])]}
  ];groundRest(root,animations);return{root,animations};
 }

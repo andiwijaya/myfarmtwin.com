@@ -13,7 +13,7 @@ if(process.argv.includes('--deterministic')){
  const before=await readFile(manifestPath),{buildCozyWorldAssets}=await import('./cozy-world-build.mjs');await buildCozyWorldAssets(root);const after=await readFile(manifestPath);assert.ok(before.equals(after),'deterministic second build must reproduce manifest/hashes exactly');manifest=JSON.parse(after);determinism={checked:true,manifestByteIdentical:true,assetsCompared:Object.values(manifest.assets).reduce((count,asset)=>count+(asset.lod?2:1),0)};
 }
 assert.equal(manifest.version,2);assert.equal(manifest.externalResources,false);assert.equal(manifest.units,'meters');assert.equal(manifest.up,'+Y');
-const required=['terrain','barn','cow','bed','crops','props','vegetation','path','fence','coop','chicken','goatShelter','goat','goatKid','pond','fish','market','house','windPump','workerMan','workerWoman','infrastructure'];for(const id of required)assert.ok(manifest.assets[id],id);
+const required=['village','terrain','barn','cow','bed','crops','props','vegetation','path','fence','coop','chicken','goatShelter','goat','goatKid','pond','fish','market','house','windPump','workerMan','workerWoman','infrastructure'];for(const id of required)assert.ok(manifest.assets[id],id);
 const records=Object.values(manifest.assets).flatMap(a=>[a,...(a.lod?[a.lod.far]:[])]),results=[];
 const widths={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16},types={5126:[4,'readFloatLE'],5125:[4,'readUInt32LE'],5123:[2,'readUInt16LE'],5121:[1,'readUInt8']};
 const strings=value=>typeof value==='string'?[value]:Array.isArray(value)?value.flatMap(strings):value&&typeof value==='object'?Object.values(value).flatMap(strings):[];
@@ -36,6 +36,11 @@ for(const asset of records){
  function walk(id,parent,box){const n=json.nodes[id],matrix=new Matrix4().compose(new Vector3(...(n.translation||[0,0,0])),new Quaternion(...(n.rotation||[0,0,0,1])),new Vector3(...(n.scale||[1,1,1]))).premultiply(parent);if(n.mesh!==undefined)for(const p of json.meshes[n.mesh].primitives){const v=values(p.attributes.POSITION);for(let i=0;i<v.length;i+=3)box.expandByPoint(new Vector3(...v.slice(i,i+3)).applyMatrix4(matrix));}for(const child of n.children||[])walk(child,matrix,box);}
  for(const id of json.scenes[json.scene||0].nodes)walk(id,new Matrix4(),bounds);for(const[key,v]of [['min',bounds.min],['max',bounds.max]])for(let i=0;i<3;i++)assert.ok(Math.abs(v.getComponent(i)-asset.bounds[key][i])<.0001,asset.id+' manifest bounds agree with decoded GLB');
  if(['chicken','goat','goatKid','fish','chickenFar','goatFar','goatKidFar','fishFar'].includes(asset.id)){assert.ok(bounds.min.y>=-.01,'animal floor pivot');assert.ok(asset.animations.length>=2);}
+ if(asset.id==='village'||asset.id==='villageFar'){
+  const namesRequired='tank catchment composter warehouse silo ducks hive orchardBanana orchardMango orchardPapaya orchardAvocado orchardCitrus orchardCoconut warung workbench greenhouse hydro aqua solar gazebo bench jasmine bamboo lantern twins light laundry sign barrow bike motorbike bridge channel well scarecrow hay hamper lotus'.split(' ');
+  for(const kind of namesRequired)assert.ok(names.has('desa_'+kind),'missing '+kind);
+  assert.equal(asset.roles.items.length,namesRequired.length);
+ }
  if(asset.id==='terrain'){
   const [width,depth]=asset.footprint;
   const floor=asset.buildableSurfaceY;
