@@ -65,6 +65,36 @@ test('a pond view reset with the controls open still fits when they collapse on 
  }
 }));
 
+test('the default mobile pond uses the available width and shows the water from above',()=>withWorld(w=>{
+ window.innerWidth=390;
+ window.innerHeight=844;
+ w.camera.aspect=390/350;
+ w.items.set('pond',{id:'pond',kind:'pond',x:16,z:13,rotation:0});
+ w.focus('pond',false);
+ settle(w);
+ w.camera.lookAt(w.controls.target);
+ w.camera.updateMatrixWorld();
+ const corners=[10,22].flatMap(x=>[8,18].map(z=>new Vector3(x,.6,z).project(w.camera)));
+ const xs=corners.map(p=>p.x),ys=corners.map(p=>p.y);
+ assert.ok(Math.max(...xs)-Math.min(...xs)>.84,'occupies at least 42% of the canvas');
+ assert.ok(Math.max(...ys)-Math.min(...ys)>.44,'the water surface is readable');
+}));
+
+test('interior centres on a resident from the near side of the posts after every rotation',()=>withWorld(w=>{
+ const barn=w.items.get('barn');
+ for(let i=0;i<4;i++){
+  barn.rotation=i*Math.PI/2;
+  const pivot=new Vector3(barn.x,0,barn.z),up=new Vector3(0,1,0);
+  const position=new Vector3(-3.38,.038,-2.2).applyAxisAngle(up,barn.rotation).add(pivot);
+  w.animals.set('cow',{item:barn,group:{position}});
+  w.focus('inside:barn',false);
+  settle(w);
+  w.constrainCamera();
+  assert.ok(w.controls.target.distanceTo(position.clone().add(new Vector3(0,.86,0)))<.01);
+  assert.ok(w.camera.position.clone().sub(pivot).applyAxisAngle(up,-barn.rotation).x<-.4);
+ }
+}));
+
 test('each area and interior has an independent projection without changing farm keys',()=>{
  const s=storage(),garden=pose(),barn={...pose('barn',2),position:[22,16,28],fov:50,zoom:1.2},inside={...pose('inside:market',3),position:[-4,2,16],target:[-4,1,14],fov:54,anchor:{id:'market',x:-4,z:14,rotation:0}};
  for(const p of [garden,barn,inside])assert.equal(writeCameraViewPreference(s,p),true);

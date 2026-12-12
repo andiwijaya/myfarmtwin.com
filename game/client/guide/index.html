@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panduan MyFarmTwin: Panen, Ternak, Market, dan Rumah</title>
+  <title>Panduan MyFarmTwin · Dari dua petak selada ke desa</title>
   <meta name="description" content="Tutorial MyFarmTwin bergambar untuk desktop dan HP. Pelajari cara menanam dan panen, mengisi air ternak, jual hasil, upgrade rumah, dan mencadangkan progres.">
   <link rel="canonical" href="https://myfarmtwin.com/play/guide/">
-  <meta property="og:title" content="Panduan MyFarmTwin: Panen, Ternak, Market, dan Rumah">
+  <meta property="og:title" content="Panduan MyFarmTwin · Dari dua petak selada ke desa">
   <meta property="og:description" content="Tutorial bergambar tentang kebun, kandang, market, rumah, dan cadangan progres di MyFarmTwin.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="MyFarmTwin">
@@ -15,7 +15,7 @@
   <meta property="og:image:alt" content="Peta dan panel kontrol MyFarmTwin pada hari pertama">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="./guide.css?v=3">
+  <link rel="stylesheet" href="./guide.css?v=4">
   <script type="module" src="./search.js"></script>
   <script type="application/ld+json">
     {
@@ -58,7 +58,7 @@
     </nav>
     <header class="intro">
       <h1>Panduan Bermain MyFarmTwin</h1>
-      <p>Dari tanam selada pertama hingga membangun rumah tropis. Ikuti langkah sesuai progres farm dan ketuk screenshot untuk melihatnya dalam ukuran penuh.</p>
+      <p>Mulai dengan dua petak selada. Setelah panen, putuskan apakah kamu ingin menjual, memasak, atau memenuhi pesanan tetangga. Ketuk gambar untuk memperbesar.</p>
     </header>
     <div class="guide-search" id="guide-search" role="search" aria-label="Panduan MyFarmTwin" hidden>
       <label for="guide-query">Cari di panduan</label>
@@ -76,10 +76,12 @@
         <a href="#kebun">Tanam, siram, dan panen</a>
         <a class="water-link" href="#air-bersama">Isi air bersama</a>
         <a href="#ternak">Kandang dan kolam</a>
-        <a href="#market">Jual hasil di market</a>
+        <a href="#market">Jual di Pasar dan kirim pesanan</a>
         <a href="#rumah">Bangun dan upgrade rumah</a>
         <a href="#makanan">Pesan makanan</a>
         <a href="#lahan">Tata lahan</a>
+        <a href="#desa">Desa, warung, dan album</a>
+        <a href="#teknologi">Air dan teknologi</a>
         <a href="#cadangan">Simpan dan pulihkan farm</a>
       </nav>
 
@@ -88,50 +90,50 @@
           <h2 id="mulai-title">Mulai bermain</h2>
           <ol>
             <li>Buka <a href="/play/">game MyFarmTwin</a>. Di header game, pilih <strong>ID</strong> agar nama tombol sesuai dengan panduan ini.</li>
-            <li>Pemain baru mulai pada <strong>Hari 1 · 06:00</strong> dengan <strong>120 koin</strong> dan <strong>24 bed</strong> siap ditanami. Kamu bisa langsung bermain tanpa membuat akun.</li>
-            <li>Pilih <strong>Kontrol → Buka</strong> pada peta untuk melihat tujuan seperti <strong>Rumah</strong>, <strong>Kebun</strong>, <strong>Ayam</strong>, dan <strong>Market</strong>. Di desktop, <strong>Menu farm</strong> membuka panel tindakan di atas peta. Di HP, panel tindakan ada di bawah peta. Kamu juga bisa klik atau ketuk objek 3D untuk membuka panelnya.</li>
-            <li>Pilih <strong>Jalan</strong> di kiri atas peta agar waktu berjalan. Satu jam farm berlangsung 12 detik. Tombol itu berubah menjadi <strong>Jeda</strong> saat aktif. Gunakan <strong>+6 jam</strong> atau <strong>+24 jam</strong> di bagian <strong>Waktu farm</strong> untuk maju sekaligus. Menanam, merawat kandang, berjualan, dan mengambil pesanan tetap bisa dilakukan saat waktu dijeda.</li>
+            <li>Pemain baru mulai pada <strong>Hari 1 · 06:00</strong> dengan <strong>120 koin</strong> dan <strong>24 petak</strong> siap ditanami. Kamu bisa langsung bermain tanpa membuat akun.</li>
+            <li>Gunakan baris <strong>Kebun, Ternak, Pasar, Bangun, Rumah, Desa</strong>. Panel tindakan berada di sisi layar komputer atau di bawah kebun pada HP. Ketuk objek untuk melihat apa yang bisa kamu lakukan.</li>
+            <li>Pilih <strong>Mulai waktu</strong> di sebelah saldo. Satu jam permainan berlangsung 12 detik. Pilih <strong>Jeda waktu</strong> untuk berhenti. Saat jeda kamu tetap bisa menanam, memasak, dan menjual. Gunakan <strong>+6 jam</strong> atau <strong>+24 jam</strong> untuk maju sekaligus.</li>
           </ol>
-          <p>Seret peta untuk memutar pandangan. Gulir roda mouse atau cubit dengan dua jari untuk zoom. Gunakan <strong>Seluruh farm</strong> untuk kembali ke pandangan umum dan <strong>Reset kamera</strong> untuk mengembalikan sudut area yang sedang dibuka.</p>
+          <p>Seret kebun untuk memutar pandangan, gunakan roda mouse atau cubit untuk memperbesar. <strong>Seluruh kebun</strong> memperlihatkan semua fasilitas. Ketuk <strong>Fokus</strong> untuk mendekat, <strong>Kembali</strong> untuk kembali ke pandangan sebelumnya, atau <strong>Peta</strong> untuk mencari bangunan. Buka <strong>Kontrol</strong> jika ingin mengganti volume efek, musik, dan suasana secara terpisah.</p>
           <div class="screenshots">
             <figure class="desktop"><a href="images/00-beranda-desktop.jpg"><img src="images/00-beranda-desktop.jpg" alt="Beranda MyFarmTwin di desktop dengan tombol Main farm 3D dan tautan Panduan di atas" width="1366" height="768" loading="lazy" decoding="async"></a><figcaption>Desktop · Pilih Main farm 3D dari beranda.</figcaption></figure>
             <figure class="phone"><a href="images/00-beranda-hp.jpg"><img src="images/00-beranda-hp.jpg" alt="Beranda MyFarmTwin pada HP dengan tombol Main farm 3D di bawah deskripsi" width="375" height="812" loading="lazy" decoding="async"></a><figcaption>HP · Main farm 3D ada di kartu game.</figcaption></figure>
           </div>
           <div class="screenshots">
-            <figure class="desktop"><a href="images/01-mulai-desktop.jpg"><img src="images/01-mulai-desktop.jpg" alt="Farm hari pertama dengan tombol Jalan di atas peta dan Kontrol di bagian bawah" width="1366" height="768" loading="lazy" decoding="async"></a><figcaption>Desktop · Peta awal dan tombol Jalan.</figcaption></figure>
-            <figure class="phone"><a href="images/01-mulai-hp.jpg"><img src="images/01-mulai-hp.jpg" alt="Farm di HP dengan tombol Jalan di atas peta dan Kontrol Buka di bawah" width="375" height="812" loading="lazy" decoding="async"></a><figcaption>HP · Kontrol di bawah peta.</figcaption></figure>
+            <figure class="desktop"><a href="images/01-mulai-desktop.jpg"><img src="images/01-mulai-desktop.jpg" alt="Dua petak awal dan tombol Tanam Selada" width="1280" height="720" loading="lazy" decoding="async"></a><figcaption>Desktop · Dua petak awal dan tombol Tanam Selada.</figcaption></figure>
+            <figure class="phone"><a href="images/01-mulai-hp.jpg"><img src="images/01-mulai-hp.jpg" alt="Dua penanda kebun dan tombol Tanam Selada di panel bawah" width="390" height="844" loading="lazy" decoding="async"></a><figcaption>HP · Dua penanda kebun dan tombol Tanam Selada di panel bawah.</figcaption></figure>
           </div>
         </section>
 
         <section id="kebun" aria-labelledby="kebun-title">
           <h2 id="kebun-title">Tanam, siram, lalu panen</h2>
           <ol>
-            <li>Buka <strong>Kontrol → Buka → Kebun</strong>. Pilih salah satu nomor di daftar bed. Kamu bisa mulai dengan <strong>Bed 1</strong>.</li>
+            <li>Buka <strong>Kebun</strong>. Bu Sari menyiapkan pilihan petak 1 dan 2. <strong>Pilih petak &amp; benih</strong> untuk mengubahnya. Kamu boleh lewati petunjuk, lalu melanjutkan dari menu Desa.</li>
             <li>Pilih <strong>Tanam Selada</strong>. Untuk tanaman lain, pilih tomat atau jagung saat benihnya tersedia. Daftar benih dan tombol <strong>Beli</strong> ada di bagian <strong>Persediaan Bersama</strong>.</li>
-            <li>Periksa meter <strong>Kelembapan tanah</strong> dan gunakan <strong>Siram bed</strong> saat perlu. Dari panel <strong>Kebun</strong>, <strong>Siram yang perlu</strong> merawat beberapa tanaman sekaligus memakai stok air bersama.</li>
+            <li>Untuk dua petak awal, pilih <strong>Siram</strong>. Kamu memakai 60 L dari 120 L. Jika air atau benih kurang, cek nomor petak yang dilewati. Kamu tetap bisa merawat satu petak dari peta.</li>
             <li>Jalankan atau majukan waktu. Dengan air cukup, selada siap sekitar <strong>18 jam farm</strong>, tomat <strong>30 jam</strong>, dan jagung <strong>42 jam</strong>. Tanah kering memperlambat pertumbuhan.</li>
-            <li>Saat pertumbuhan mencapai 100%, pilih <strong>Panen</strong> di bed atau <strong>Panen yang siap</strong> dari Kebun. Hasil masuk ke gudang di menu <strong>Market</strong>.</li>
+            <li>Pilih <strong>Ke panen berikutnya</strong> dan periksa waktu, air, dan petak yang siap. Konfirmasi 18 jam untuk dua selada awal. Jika ada kebutuhan mendesak, rawat dulu atau majukan waktu secara manual. Saat matang, pilih <strong>Panen</strong> untuk memasukkan hasil ke keranjang.</li>
           </ol>
 
           <div class="callout" id="air-bersama" data-guide-topic data-search-terms="sharing refill isi ulang tandon tambah habis">
             <h3>Isi persediaan air bersama saat kandang kehabisan air</h3>
             <ol>
-              <li>Buka <strong>Kontrol → Buka → Kebun</strong>, lalu gulir ke <strong>Persediaan Bersama</strong>.</li>
+              <li>Buka <strong>Kebun</strong>, lalu gulir ke <strong>Persediaan Bersama</strong>.</li>
               <li>Pilih <strong>Isi 120 L · 6 koin</strong>. Periksa jumlah baru di <strong>Air kebun &amp; ternak</strong>.</li>
               <li>Kembali ke <strong>Ayam</strong>, <strong>Kambing</strong>, atau <strong>Sapi</strong> dan pilih <strong>Isi air</strong>. Untuk kolam, buka <strong>Ikan</strong> dan pilih <strong>Ganti air 200 L</strong>. Ulangi pengisian stok bersama jika perlu.</li>
             </ol>
-            <p>Game memakai cadangan fasilitas terlebih dahulu, lalu mengambil dari persediaan bersama. Tombol <strong>Bangun pompa · 80</strong> di Kebun menambah pompa penyiraman yang juga memakai stok bersama.</p>
+            <p>Game memakai cadangan fasilitas terlebih dahulu, lalu mengambil dari persediaan bersama. Tombol <strong>Bangun pompa · 80</strong> di Kebun menambah pompa penyiraman yang juga memakai stok bersama. Pompa menyiram tanaman aktif lebih dahulu. Atur cadangan ternak, atau aktifkan persiapan tanah kosong jika air mencukupi. Penampung hujan bisa mengisi tandon berkatup.</p>
           </div>
           <div class="screenshots">
-            <figure class="desktop"><a href="images/02-air-desktop.jpg"><img src="images/02-air-desktop.jpg" alt="Panel kebun desktop menampilkan Persediaan Bersama, jumlah air, dan tombol Isi 120 L" width="1366" height="768" loading="lazy" loading="lazy" decoding="async"></a><figcaption>Desktop · Persediaan Bersama di panel Kebun.</figcaption></figure>
-            <figure class="phone"><a href="images/02-air-hp.jpg"><img src="images/02-air-hp.jpg" alt="Panel Kebun di HP dengan tombol Isi 120 L dan pilihan beli benih" width="375" height="812" loading="lazy" loading="lazy" decoding="async"></a><figcaption>HP · Gulir ke tombol Isi 120 L · 6 koin.</figcaption></figure>
+            <figure class="desktop"><a href="images/02-air-desktop.jpg"><img src="images/02-air-desktop.jpg" alt="Siram dua petak memakai 60 L dari tangki 120 L" width="1280" height="720" loading="lazy" decoding="async"></a><figcaption>Desktop · Siram dua petak memakai 60 L dari tangki 120 L.</figcaption></figure>
+            <figure class="phone"><a href="images/02-air-hp.jpg"><img src="images/02-air-hp.jpg" alt="Periksa sisa 60 L sebelum menyiram kedua petak" width="390" height="844" loading="lazy" decoding="async"></a><figcaption>HP · Periksa sisa 60 L sebelum menyiram kedua petak.</figcaption></figure>
           </div>
         </section>
 
         <section id="ternak" aria-labelledby="ternak-title">
           <h2 id="ternak-title">Rawat kandang dan kolam</h2>
           <ol>
-            <li>Pilih <strong>Ayam</strong>, <strong>Kambing</strong>, <strong>Sapi</strong>, atau <strong>Ikan</strong> dari Kontrol. Pilih <strong>Mulai gratis</strong> untuk membuka fasilitas pertama, hewan, dan persediaan awal di area itu.</li>
+            <li>Pilih <strong>Ayam</strong>, <strong>Kambing</strong>, <strong>Sapi</strong>, atau <strong>Ikan</strong> dari <strong>Ternak</strong>. Pilih <strong>Mulai gratis</strong> untuk membuka fasilitas pertama, hewan, dan persediaan awal di area itu.</li>
             <li>Periksa meter pakan, air, dan kebersihan. Gunakan <strong>Isi pakan</strong>, <strong>Isi air</strong>, dan <strong>Bersihkan gratis</strong> sesuai kebutuhan. <strong>Beli pakan</strong> menambah stok. <strong>Isi pakan</strong> memindahkannya dari stok ke tempat makan.</li>
             <li>Kumpulkan produk yang siap dengan <strong>Ambil telur</strong>, <strong>Perah susu</strong>, atau <strong>Panen ikan matang</strong>. Untuk kambing, lihat pertumbuhan dan kondisi di daftar hewan, lalu pilih <strong>Jual</strong> pada kambing yang ingin kamu lepas.</li>
             <li>Pilih <strong>Tambah hewan</strong> jika masih ada kapasitas. <strong>Lihat interior</strong> mendekatkan kamera ke dalam kandang. Jika punya lebih dari satu fasilitas sejenis, pakai pilihan <strong>Pilih fasilitas</strong> di panel atau ketuk kandang yang ingin dirawat.</li>
@@ -141,35 +143,36 @@
             <p>Setiap kandang atau kolam mulai di <strong>Tingkat 1</strong>. Tiga upgrade berikutnya berbiaya <strong>50</strong>, <strong>100</strong>, dan <strong>150 koin</strong>. Upgrade menambah kapasitas. Setelah mencapai <strong>Tingkat 2</strong>, tekan <strong>Otomatis: mati</strong> untuk mengaktifkan isi pakan dan air dari stokmu. Kamu tetap bisa membeli pakan, mengisi air bersama, dan membersihkan fasilitas secara manual.</p>
           </div>
           <div class="screenshots">
-            <figure class="desktop"><a href="images/03-kandang-desktop.jpg"><img src="images/03-kandang-desktop.jpg" alt="Kandang ayam 3D dan panel desktop dengan kapasitas, pakan, air, dan kebersihan" width="1366" height="768" loading="lazy" loading="lazy" decoding="async"></a><figcaption>Desktop · Status dan tindakan perawatan ayam.</figcaption></figure>
-            <figure class="phone"><a href="images/03-kandang-hp.jpg"><img src="images/03-kandang-hp.jpg" alt="Panel kandang ayam di HP dengan tombol perawatan dan status produksi" width="375" height="812" loading="lazy" loading="lazy" decoding="async"></a><figcaption>HP · Isi pakan, isi air, dan bersihkan dari panel.</figcaption></figure>
+            <figure class="desktop"><a href="images/03-kandang-desktop.jpg"><img src="images/03-kandang-desktop.jpg" alt="Penghuni dan kapasitas kandang ayam" width="1280" height="720" loading="lazy" decoding="async"></a><figcaption>Desktop · Penghuni dan kapasitas kandang ayam.</figcaption></figure>
+            <figure class="phone"><a href="images/03-kandang-hp.jpg"><img src="images/03-kandang-hp.jpg" alt="Status ayam dan isi tempat pakan dan minum" width="390" height="844" loading="lazy" decoding="async"></a><figcaption>HP · Status ayam dan isi tempat pakan dan minum.</figcaption></figure>
           </div>
         </section>
 
         <section id="market" aria-labelledby="market-title" data-search-terms="pasar penjualan">
-          <h2 id="market-title">Jual hasil di market</h2>
+          <h2 id="market-title">Jual di Pasar dan kirim pesanan</h2>
           <ol>
-            <li>Buka <strong>Kontrol → Buka → Market</strong>. Gulir ke <strong>Hasil di Gudang</strong> untuk melihat jumlah, mutu, dan nilai jual panen atau hasil ternak.</li>
+            <li>Buka <strong>Pasar</strong>. Gulir ke <strong>Hasil di Gudang</strong> untuk melihat jumlah, mutu, dan nilai jual panen atau hasil ternak.</li>
             <li>Pilih <strong>Jual</strong> pada satu baris hasil, atau <strong>Jual semua hasil layak</strong> untuk mencairkan seluruh stok yang bisa dijual.</li>
             <li>Jika mengejar bonus, lihat <strong>Pesanan Tetangga</strong> sebelum menjual stok. Siapkan semua barang dan jumlah yang tercantum, lalu pilih <strong>Kirim pesanan</strong>. Kamu menerima nilai hasil dan bonus pesanan.</li>
+            <li>Contohnya, enam selada bernilai <strong>48 koin</strong>. Untuk rumah pertama kamu perlu 50 koin hasil jual, meski saldo awalmu 120. Pilih <strong>Kirim ke Bu Sari</strong> untuk tiga selada seharga 24 ditambah bonus 15, lalu jual tiga sisanya seharga 24. Total hasil jualmu menjadi <strong>63 koin</strong>. Kalau sudah menjual semuanya langsung, lanjutkan panen berikutnya atau jual produk ternak.</li>
             <li>Periksa <strong>Catatan Transaksi</strong> untuk melihat pemasukan dan biaya. Penjualan hasil mengisi saldo yang bisa dipakai untuk membangun serta meng-upgrade rumah.</li>
           </ol>
           <div class="screenshots">
-            <figure class="desktop"><a href="images/04-market-desktop.jpg"><img src="images/04-market-desktop.jpg" alt="Market 3D di desktop dengan daftar Hasil di Gudang dan harga jual" width="1366" height="768" loading="lazy" loading="lazy" decoding="async"></a><figcaption>Desktop · Hasil panen siap dijual di Market.</figcaption></figure>
-            <figure class="phone"><a href="images/04-market-hp.jpg"><img src="images/04-market-hp.jpg" alt="Daftar barang yang dibutuhkan pesanan dan hasil siap jual di Market pada HP" width="375" height="812" loading="lazy" loading="lazy" decoding="async"></a><figcaption>HP · Cek pesanan dan stok sebelum menjual.</figcaption></figure>
+            <figure class="desktop"><a href="images/04-market-desktop.jpg"><img src="images/04-market-desktop.jpg" alt="Pilih kirim tiga selada ke Bu Sari atau jual langsung" width="1280" height="720" loading="lazy" decoding="async"></a><figcaption>Desktop · Pilih kirim tiga selada ke Bu Sari atau jual langsung.</figcaption></figure>
+            <figure class="phone"><a href="images/04-market-hp.jpg"><img src="images/04-market-hp.jpg" alt="Bandingkan pesanan Bu Sari dengan harga jual enam selada" width="390" height="844" loading="lazy" decoding="async"></a><figcaption>HP · Bandingkan pesanan Bu Sari dengan harga jual enam selada.</figcaption></figure>
           </div>
         </section>
 
         <section id="rumah" aria-labelledby="rumah-title" data-search-terms="level naik tingkat">
           <h2 id="rumah-title">Bangun dan upgrade rumah</h2>
           <ol>
-            <li>Jual panen atau produk ternak, lalu buka <strong>Kontrol → Buka → Rumah</strong>. Periksa angka <strong>Koin hasil penjualan</strong>. Saldo inilah yang dipakai untuk rumah.</li>
+            <li>Jual panen atau produk ternak, lalu buka <strong>Rumah</strong>. Periksa angka <strong>Hasil jual</strong>. Saldo inilah yang dipakai untuk rumah.</li>
             <li>Setelah ada <strong>50 koin hasil penjualan</strong>, pilih <strong>Bangun rumah kecil</strong>. Tempatkan rumah di lahan milikmu dengan jarak minimal <strong>10 m</strong> dari kandang ayam, kambing, dan sapi. Game mencadangkan ruang untuk rumah tingkat 10 sejak awal.</li>
             <li>Setelah posisi valid, pilih <strong>Simpan posisi</strong>. Dari panel rumah, lihat <strong>Model berikutnya</strong> dan gunakan tombol <strong>Upgrade ke tingkat …</strong> saat saldo cukup. <strong>Pindahkan rumah</strong> bisa dipakai untuk mencari posisi lain.</li>
           </ol>
           <div class="screenshots">
-            <figure class="desktop"><a href="images/05-rumah-desktop.jpg"><img src="images/05-rumah-desktop.jpg" alt="Rumah papan di desktop dengan saldo hasil penjualan dan tombol Upgrade ke tingkat 2" width="1366" height="768" loading="lazy" loading="lazy" decoding="async"></a><figcaption>Desktop · Cek model dan harga upgrade di panel Rumah.</figcaption></figure>
-            <figure class="phone"><a href="images/05-rumah-hp.jpg"><img src="images/05-rumah-hp.jpg" alt="Panel Rumah pada HP dengan tingkat rumah, harga upgrade, dan menu makanan online" width="375" height="812" loading="lazy" loading="lazy" decoding="async"></a><figcaption>HP · Tingkat rumah dan pilihan upgrade.</figcaption></figure>
+            <figure class="desktop"><a href="images/05-rumah-desktop.jpg"><img src="images/05-rumah-desktop.jpg" alt="Rumah papan setelah pembelian seharga 50 koin" width="1280" height="720" loading="lazy" decoding="async"></a><figcaption>Desktop · Rumah papan setelah pembelian seharga 50 koin.</figcaption></figure>
+            <figure class="phone"><a href="images/05-rumah-hp.jpg"><img src="images/05-rumah-hp.jpg" alt="Hasil jual tersisa 13 koin dan saldo total 133" width="390" height="844" loading="lazy" decoding="async"></a><figcaption>HP · Hasil jual tersisa 13 koin dan saldo total 133.</figcaption></figure>
           </div>
           <table>
             <caption>Biaya mencapai setiap tingkat rumah</caption>
@@ -198,24 +201,47 @@
             <li>Status selesai ketika muncul <strong>Makanan sudah tiba di rumah</strong>. Setelah itu kamu bisa memesan lagi. Jika halaman dimuat ulang di tengah perjalanan, pengantaran dilanjutkan dari tahap yang sudah tersimpan.</li>
           </ol>
           <div class="screenshots">
-            <figure class="desktop"><a href="images/06-pesanan-desktop.jpg"><img src="images/06-pesanan-desktop.jpg" alt="Paket di market dan tombol Ambil pesanan di panel desktop" width="1366" height="768" loading="lazy" loading="lazy" decoding="async"></a><figcaption>Desktop · Pesanan siap diambil di market.</figcaption></figure>
-            <figure class="phone"><a href="images/06-pesanan-hp.jpg"><img src="images/06-pesanan-hp.jpg" alt="Panel Pesanan makanan pada HP dengan tombol Ambil pesanan" width="375" height="812" loading="lazy" loading="lazy" decoding="async"></a><figcaption>HP · Pilih Ambil pesanan untuk mengutus pekerja.</figcaption></figure>
+            <figure class="desktop"><a href="images/06-pesanan-desktop.jpg"><img src="images/06-pesanan-desktop.jpg" alt="Mi goreng siap diambil di pasar" width="1280" height="720" loading="lazy" decoding="async"></a><figcaption>Desktop · Mi goreng siap diambil di pasar.</figcaption></figure>
+            <figure class="phone"><a href="images/06-pesanan-hp.jpg"><img src="images/06-pesanan-hp.jpg" alt="Pilih Ambil pesanan untuk mengutus pekerja" width="390" height="844" loading="lazy" decoding="async"></a><figcaption>HP · Pilih Ambil pesanan untuk mengutus pekerja.</figcaption></figure>
           </div>
         </section>
 
         <section id="lahan" aria-labelledby="lahan-title" data-search-terms="siang malam listrik">
           <h2 id="lahan-title">Tata lahan dan lihat aktivitas farm</h2>
           <ol>
-            <li>Buka <strong>Kontrol → Buka → Tata lahan</strong> untuk menambah fasilitas, bed, pompa, pohon, jalan setapak, atau pagar. Harga dan batas jumlah ditampilkan di katalog.</li>
+            <li>Buka <strong>Bangun</strong> untuk menambah fasilitas, bed, pompa, pohon, jalan setapak, atau pagar. Harga dan batas jumlah ditampilkan di katalog.</li>
             <li>Ketuk tanah atau ubah koordinat <strong>X</strong> dan <strong>Z</strong>, pilih sudut, lalu pilih <strong>Simpan posisi</strong>. Sisakan akses di depan pintu dan ruang antarbangunan. Pindahkan bangunan milikmu lewat panelnya secara gratis.</li>
             <li>Jika batas lahan terlalu sempit, pilih <strong>Perluas lahan</strong> dari katalog. Penanda kayu di sudut peta menunjukkan batas milikmu.</li>
           </ol>
           <p>Pada pagi dan siang hari, pekerja bergantian mengurus ladang, kandang, kolam, dan market. Beberapa mengambil air dari kincir pompa. Truk mengambil muatan di market. Pekerja mulai pulang sekitar pukul 17:00. Lampu di sekitar ladang, kandang, rumah, kolam, dan market menyala dari 18:00 sampai 06:00 waktu farm. Kamu bisa melihat turbin angin, panel surya, dan transformator di sisi farm.</p>
         </section>
 
+        <section id="desa" aria-labelledby="desa-title" data-search-terms="warung olah telur dadar resep buah warga festival pasar pagi foto album">
+          <h2 id="desa-title">Masak untuk tetangga dan sambut tamu</h2>
+          <ol>
+            <li>Bangun <strong>Warung Bu Sari</strong> dari <strong>Olahan &amp; jualan</strong>. Simpan dua telur, pilih resep telur dadar dan periksa nilai bahan, biaya satu koin, serta hasil penjualannya. Pilih <strong>Olah</strong>, tunggu dua jam permainan, lalu ambil pesanan dari warung.</li>
+            <li>Buka <strong>Desa</strong>, pilih Bu Sari dan permintaan telur dadar. Pastikan kamu masih punya masakannya sebelum mengirim. Tiga pesanan pertama Bu Sari membuka hadiah lampion kembar satu kali. Pemesanan makanan dari rumah tetap terpisah.</li>
+            <li>Di <strong>Meja pengolahan</strong>, olah susu, jagung, sayuran, buah, dan ikan. Satu fasilitas menerima satu antrean sekaligus. Biaya dibayar saat mulai. Nilai tambah memperhitungkan bahan dan biaya. Pecahan nilai jual disimpan untuk transaksi berikutnya. Jika slot penuh, jual hasil dahulu atau tambah gudang.</li>
+            <li>Temui Pak Danu untuk ikan, Bu Rini untuk susu, Pak Tono untuk hasil kebun, dan Pak Kepala Desa untuk misi. Kalender mengikuti jam permainan. Pesanan khusus bisa diganti tanpa biaya. Acara akan kembali jika terlewat.</li>
+            <li>Bangun saung dan sisakan jalur yang bisa dilalui untuk mengundang tamu. Setelah kunjungan selesai, kembali ke saung untuk menyambut kepulangan mereka. Lihat lima tujuan pilihan dan hadiah lewat Desa.</li>
+          </ol>
+          <p>Pilih <strong>Foto → Mode foto</strong>. Atur sudut, ambil foto, lalu pilih <strong>Simpan foto</strong>. Album menyimpan hingga 12 gambar di browser ini. Foto bisa diganti atau dihapus dan tidak ikut ekspor progres.</p>
+        </section>
+        <section id="teknologi" aria-labelledby="teknologi-title" data-search-terms="air listrik pompa daya hidroponik akuaponik filter rumah kaca pupuk kompos">
+          <h2 id="teknologi-title">Pilih cara menanam selada</h2>
+          <p>Satu petak biasa memberi tiga selada dalam 18 jam bila cukup air. Modul baru memakai satu benih, satu siklus, dan daya selama aliran aktif.</p>
+          <ul>
+            <li><strong>Rumah kaca</strong> memberi empat selada dalam 18 jam aliran dengan 18 L air dan 1 Wh tiap jam. Kondisi di dalamnya terjaga saat cuaca berubah.</li>
+            <li><strong>Rak hidroponik</strong> memberi empat selada dalam 14 jam aliran dengan 14 L dan 2 Wh tiap jam. Isi reservoir, mulai siklus dan perhatikan aliran di akar.</li>
+            <li><strong>Akuaponik</strong> memakai 18 L dan 3 Wh tiap jam selama 18 jam aliran. Bersihkan filter saat diminta dengan satu liter air tambahan. Panen empat selada dan 0,5 kg nila. Air yang kembali ke kolam tidak dihitung sebagai air baru.</li>
+          </ul>
+          <p>Jika aliran berhenti, periksa sakelar, air, filter, dan daya. Isi tandon, buka katup, pilih prioritas modul atau tambahkan panel surya. Kemajuan yang sudah dicapai tetap tersimpan selama gangguan.</p>
+          <p>Tanam pohon dari <strong>Kebun buah</strong> agar dapat dipanen. Kelapa dan pisang hias tetap menjadi dekorasi. Sediakan air untuk lebah dan pohon buah. Tambahkan pakan untuk bebek. Gunakan silo untuk membagi pakan dan komposter untuk mempercepat pertumbuhan di petak pilihan.</p>
+        </section>
         <section id="cadangan" aria-labelledby="cadangan-title" data-search-terms="backup save ekspor impor pindah ganti perangkat">
           <h2 id="cadangan-title">Simpan dan pulihkan farm</h2>
           <p>MyFarmTwin menyimpan progres secara otomatis di browser yang kamu pakai. Simpan salinan teks agar kamu bisa memindahkannya ke HP atau komputer lain.</p>
+          <p>Setelah membuka simpanan versi lama, perintah pertama menyimpan arsip V2 sebelum beralih ke versi 3. Bila ada dua tab, lanjutkan di satu tab saja. Jika perubahan terdeteksi dari tab lain, muat ulang dan periksa saldo sebelum memberi perintah baru. Jika ruang penyimpanan penuh, ekspor dahulu dan jangan menghapus data situs.</p>
           <ol>
             <li>Pilih ikon <strong>☷</strong> (<strong>Data farm</strong>) di bagian atas game, lalu pilih <strong>Tampilkan cadangan</strong> dan salin teks dari kotak <strong>Salinan farm</strong>.</li>
             <li>Untuk pindah perangkat, buka menu yang sama di perangkat tujuan dan tempel teksnya. Pilih <strong>Impor dari teks</strong>, periksa pesannya, lalu pilih <strong>Konfirmasi ganti farm</strong>.</li>

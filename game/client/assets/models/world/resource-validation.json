@@ -9,7 +9,7 @@
   },
   "logicalAssets": 23,
   "files": 29,
-  "bytes": 27771400,
+  "bytes": 27772128,
   "results": [
     {
       "id": "village",
@@ -629,10 +629,10 @@
     },
     {
       "id": "props",
-      "sha256": "9a2bbf6311ab725f9d23245e713f874b3048c7ea094814b678fbeda8dfee2a33",
-      "bytes": 530004,
-      "nodes": 24,
-      "meshes": 14,
+      "sha256": "27e84f23455c43fe6b970536208c2b5efd46c895990ac9ca528ace98cbf8dff8",
+      "bytes": 530732,
+      "nodes": 26,
+      "meshes": 15,
       "images": 3,
       "normalMaps": 0,
       "animations": [],

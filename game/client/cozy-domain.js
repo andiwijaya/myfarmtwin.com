@@ -36,7 +36,10 @@ const defaultIrrigation = () => ({prepare:false,reserve:0});
 export function readCozyState(value){
  if(plain(value)&&value.format==='MyFarmTwinCozy'&&value.version===2){
   if(Object.hasOwn(value,'irrigation')||Object.hasOwn(value,'village'))throw Error('saveImportInvalid');
-  return validateCozyState({...value,version:COZY_VERSION,irrigation:defaultIrrigation()});
+  const migrated=validateCozyState({...value,version:COZY_VERSION,irrigation:defaultIrrigation()});
+  if(migrated.inventory.some(l=>Object.hasOwn(extraGoods,l.type))||
+   migrated.orders.some(o=>Object.keys(o.needs).some(k=>Object.hasOwn(extraGoods,k))))throw Error('saveImportInvalid');
+  return migrated;
  }
  return validateCozyState(value);
 }

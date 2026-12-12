@@ -99,6 +99,48 @@
       "pump",
       "rock"
     ],
+    "village": {
+      "items": [
+        "desa_tank",
+        "desa_catchment",
+        "desa_composter",
+        "desa_warehouse",
+        "desa_silo",
+        "desa_ducks",
+        "desa_hive",
+        "desa_orchardBanana",
+        "desa_orchardMango",
+        "desa_orchardPapaya",
+        "desa_orchardAvocado",
+        "desa_orchardCitrus",
+        "desa_orchardCoconut",
+        "desa_warung",
+        "desa_workbench",
+        "desa_greenhouse",
+        "desa_hydro",
+        "desa_aqua",
+        "desa_solar",
+        "desa_gazebo",
+        "desa_bench",
+        "desa_jasmine",
+        "desa_bamboo",
+        "desa_lantern",
+        "desa_twins",
+        "desa_light",
+        "desa_laundry",
+        "desa_sign",
+        "desa_barrow",
+        "desa_bike",
+        "desa_motorbike",
+        "desa_bridge",
+        "desa_channel",
+        "desa_well",
+        "desa_scarecrow",
+        "desa_hay",
+        "desa_hamper",
+        "desa_lotus"
+      ]
+    },
     "terrain": {
       "ground": "continuous_flat_tropical_pasture",
       "surround": "pasture_surround",
@@ -257,18 +299,246 @@
     "source": "original geometry, PBR materials, embedded original base-color and tangent-space normal textures",
     "animation": "glTF transform animation on named articulated groups; no runtime procedural mesh replacement",
     "lod": "explicit original far assets; no device performance claim",
-    "totalBytesIncludingFarLODs": 20933332
+    "totalBytesIncludingFarLODs": 27772128
   },
   "assets": {
+    "village": {
+      "id": "village",
+      "url": "/play/assets/models/world/village.glb",
+      "sha256": "32cb63c18f5518e043ea365261d96b3469e269604c40698776eb3d3c98b4d6ba",
+      "bytes": 3893280,
+      "uniqueTriangles": 88184,
+      "meshes": 200,
+      "nodes": 452,
+      "textures": 11,
+      "animations": [],
+      "bounds": {
+        "min": [
+          -2.221273183822632,
+          -0.089,
+          -1.9299999475479126
+        ],
+        "max": [
+          2.221273183822632,
+          4.025857448577881,
+          1.9299999475479126
+        ]
+      },
+      "templates": [
+        "desa_tank",
+        "desa_catchment",
+        "desa_composter",
+        "desa_warehouse",
+        "desa_silo",
+        "desa_ducks",
+        "desa_hive",
+        "desa_orchardBanana",
+        "desa_orchardMango",
+        "desa_orchardPapaya",
+        "desa_orchardAvocado",
+        "desa_orchardCitrus",
+        "desa_orchardCoconut",
+        "desa_warung",
+        "desa_workbench",
+        "desa_greenhouse",
+        "desa_hydro",
+        "desa_aqua",
+        "desa_solar",
+        "desa_gazebo",
+        "desa_bench",
+        "desa_jasmine",
+        "desa_bamboo",
+        "desa_lantern",
+        "desa_twins",
+        "desa_light",
+        "desa_laundry",
+        "desa_sign",
+        "desa_barrow",
+        "desa_bike",
+        "desa_motorbike",
+        "desa_bridge",
+        "desa_channel",
+        "desa_well",
+        "desa_scarecrow",
+        "desa_hay",
+        "desa_hamper",
+        "desa_lotus"
+      ],
+      "normalMaps": 4,
+      "semanticRole": "Movable Indonesian village, growing, kitchen and water-system templates",
+      "roles": {
+        "items": [
+          "desa_tank",
+          "desa_catchment",
+          "desa_composter",
+          "desa_warehouse",
+          "desa_silo",
+          "desa_ducks",
+          "desa_hive",
+          "desa_orchardBanana",
+          "desa_orchardMango",
+          "desa_orchardPapaya",
+          "desa_orchardAvocado",
+          "desa_orchardCitrus",
+          "desa_orchardCoconut",
+          "desa_warung",
+          "desa_workbench",
+          "desa_greenhouse",
+          "desa_hydro",
+          "desa_aqua",
+          "desa_solar",
+          "desa_gazebo",
+          "desa_bench",
+          "desa_jasmine",
+          "desa_bamboo",
+          "desa_lantern",
+          "desa_twins",
+          "desa_light",
+          "desa_laundry",
+          "desa_sign",
+          "desa_barrow",
+          "desa_bike",
+          "desa_motorbike",
+          "desa_bridge",
+          "desa_channel",
+          "desa_well",
+          "desa_scarecrow",
+          "desa_hay",
+          "desa_hamper",
+          "desa_lotus"
+        ]
+      },
+      "floorPivot": true,
+      "authoredBy": "MyFarmTwin original repository authoring",
+      "externalResources": false,
+      "lod": {
+        "strategy": "authored far GLB with matching template and articulation names",
+        "distance": 24,
+        "far": {
+          "id": "villageFar",
+          "url": "/play/assets/models/world/village-far.glb",
+          "sha256": "6a384bf05e3004b71675cc120d682fb0f7aa487845b31c7b80b15c0834323f1c",
+          "bytes": 1799320,
+          "uniqueTriangles": 15358,
+          "meshes": 168,
+          "nodes": 407,
+          "textures": 11,
+          "animations": [],
+          "bounds": {
+            "min": [
+              -2.221273183822632,
+              -0.089,
+              -1.9299999475479126
+            ],
+            "max": [
+              2.221273183822632,
+              3.942294120788574,
+              1.9299999475479126
+            ]
+          },
+          "templates": [
+            "desa_tank",
+            "desa_catchment",
+            "desa_composter",
+            "desa_warehouse",
+            "desa_silo",
+            "desa_ducks",
+            "desa_hive",
+            "desa_orchardBanana",
+            "desa_orchardMango",
+            "desa_orchardPapaya",
+            "desa_orchardAvocado",
+            "desa_orchardCitrus",
+            "desa_orchardCoconut",
+            "desa_warung",
+            "desa_workbench",
+            "desa_greenhouse",
+            "desa_hydro",
+            "desa_aqua",
+            "desa_solar",
+            "desa_gazebo",
+            "desa_bench",
+            "desa_jasmine",
+            "desa_bamboo",
+            "desa_lantern",
+            "desa_twins",
+            "desa_light",
+            "desa_laundry",
+            "desa_sign",
+            "desa_barrow",
+            "desa_bike",
+            "desa_motorbike",
+            "desa_bridge",
+            "desa_channel",
+            "desa_well",
+            "desa_scarecrow",
+            "desa_hay",
+            "desa_hamper",
+            "desa_lotus"
+          ],
+          "normalMaps": 4,
+          "roles": {
+            "items": [
+              "desa_tank",
+              "desa_catchment",
+              "desa_composter",
+              "desa_warehouse",
+              "desa_silo",
+              "desa_ducks",
+              "desa_hive",
+              "desa_orchardBanana",
+              "desa_orchardMango",
+              "desa_orchardPapaya",
+              "desa_orchardAvocado",
+              "desa_orchardCitrus",
+              "desa_orchardCoconut",
+              "desa_warung",
+              "desa_workbench",
+              "desa_greenhouse",
+              "desa_hydro",
+              "desa_aqua",
+              "desa_solar",
+              "desa_gazebo",
+              "desa_bench",
+              "desa_jasmine",
+              "desa_bamboo",
+              "desa_lantern",
+              "desa_twins",
+              "desa_light",
+              "desa_laundry",
+              "desa_sign",
+              "desa_barrow",
+              "desa_bike",
+              "desa_motorbike",
+              "desa_bridge",
+              "desa_channel",
+              "desa_well",
+              "desa_scarecrow",
+              "desa_hay",
+              "desa_hamper",
+              "desa_lotus"
+            ]
+          },
+          "floorPivot": true,
+          "authoredBy": "MyFarmTwin original repository authoring",
+          "externalResources": false,
+          "distance": 24
+        },
+        "near": {
+          "url": "/play/assets/models/world/village.glb",
+          "distance": 0
+        }
+      }
+    },
     "terrain": {
       "id": "terrain",
       "url": "/play/assets/models/world/terrain.glb",
-      "sha256": "be32e4679f81520c3c7d1379ce840ef39a18e53b4d364247e932a4545cddd37e",
-      "bytes": 1886808,
-      "uniqueTriangles": 38312,
-      "meshes": 9,
-      "nodes": 11,
-      "textures": 5,
+      "sha256": "7eae3026c4ed2d9a16454f03cd412e43da955776eb84a453f3ec8f1876f9af08",
+      "bytes": 2367420,
+      "uniqueTriangles": 40904,
+      "meshes": 14,
+      "nodes": 17,
+      "textures": 8,
       "animations": [],
       "bounds": {
         "min": [
@@ -289,9 +559,10 @@
         "rice_country_ground",
         "flooded_rice_plots",
         "planted_rice_plots",
-        "distant_mountains"
+        "distant_mountains",
+        "rice_country_villages"
       ],
-      "normalMaps": 1,
+      "normalMaps": 2,
       "footprint": [
         88,
         68
@@ -314,7 +585,7 @@
     "house": {
       "id": "house",
       "url": "/play/assets/models/world/houses.glb",
-      "sha256": "bcf4ea783c0d4d360ce69c17822fe229815c023aba97fc5bd97b9c1c850fb633",
+      "sha256": "720d20602f72261a3b68bf0f228f0bf619716c1fe9ad9b7a8f9f55f62f829573",
       "bytes": 2562688,
       "uniqueTriangles": 35482,
       "meshes": 342,
@@ -374,7 +645,7 @@
     "windPump": {
       "id": "windPump",
       "url": "/play/assets/models/world/wind-pump.glb",
-      "sha256": "9e7b042b15b2783415d646e976f7e609d4fb35f7bdbc6af399e9be88b643a63f",
+      "sha256": "3aa68c2d8a1f319820d531fe1d9b8afb2230f826eeb01cb74683d90e5f86f9fa",
       "bytes": 236976,
       "uniqueTriangles": 2244,
       "meshes": 12,
@@ -419,7 +690,7 @@
     "workerMan": {
       "id": "workerMan",
       "url": "/play/assets/models/world/worker-man.glb",
-      "sha256": "3ebcab7e1a399717d54b9b084ee59d2a4ab59fc75bbebe0f82999f31470ebc3c",
+      "sha256": "cdae3ef92dfb63056f05ce7c48fc111cf7042b8c178eea9a464cce7f8e304f8e",
       "bytes": 924092,
       "uniqueTriangles": 5430,
       "meshes": 28,
@@ -466,8 +737,8 @@
     "workerWoman": {
       "id": "workerWoman",
       "url": "/play/assets/models/world/worker-woman.glb",
-      "sha256": "721a038dcb63f6d515c4ba994bef348dc11b374cad3d61a107433a980468ccc6",
-      "bytes": 925552,
+      "sha256": "c26b9993a1b1ea5e76255c2e057d5d8488c0c7f7393ebfa8139cebfb856a8867",
+      "bytes": 925556,
       "uniqueTriangles": 5474,
       "meshes": 29,
       "nodes": 48,
@@ -513,7 +784,7 @@
     "infrastructure": {
       "id": "infrastructure",
       "url": "/play/assets/models/world/infrastructure.glb",
-      "sha256": "ddd174e84cc71272e8d2662c5cf596fc012b4e358825a20f0209f5050e43316e",
+      "sha256": "9ae1c086f73ca4d4f0af971bcf467d56c13b17d2732c27d3f6aed25d84e716e2",
       "bytes": 799104,
       "uniqueTriangles": 15660,
       "meshes": 75,
@@ -566,8 +837,8 @@
     "coop": {
       "id": "coop",
       "url": "/play/assets/models/world/coop.glb",
-      "sha256": "16151052d2bce3ca5535b72353c9d0c054609165331c7a1c394ef19a37789158",
-      "bytes": 1807756,
+      "sha256": "4941acaf46aa1048e3b92be43b51eccb6d3b320d4d3c64392a75348de71b1cd6",
+      "bytes": 1807760,
       "uniqueTriangles": 23992,
       "meshes": 32,
       "nodes": 53,
@@ -628,8 +899,8 @@
     "chicken": {
       "id": "chicken",
       "url": "/play/assets/models/world/chicken.glb",
-      "sha256": "d32c55992932d3abeeba101569541ab375fc36b985f794e5adc8cf3c0c92c5a2",
-      "bytes": 871760,
+      "sha256": "7dfa52e6e3696435cb1630391d7ccb8b7230b0cdc7822846b6fbb668ddb141ec",
+      "bytes": 872632,
       "uniqueTriangles": 21206,
       "meshes": 24,
       "nodes": 37,
@@ -686,8 +957,8 @@
         "far": {
           "id": "chickenFar",
           "url": "/play/assets/models/world/chicken-far.glb",
-          "sha256": "e17beb84ef96c33828a2cb4db1f988ef69f269d71ccfaa5a7cec09932d08caf4",
-          "bytes": 420140,
+          "sha256": "29b434db2538b38fca8afede67d2c715970cbf8e03bef250f70dd1b98fcb34d2",
+          "bytes": 421012,
           "uniqueTriangles": 5274,
           "meshes": 20,
           "nodes": 33,
@@ -746,7 +1017,7 @@
     "goatShelter": {
       "id": "goatShelter",
       "url": "/play/assets/models/world/goat-shelter.glb",
-      "sha256": "87a2e8200d6807ce227b0518b9c470e8892891fa1df6b3090d907a0d6f9c5a53",
+      "sha256": "66f8ae891a71c42d8574abc330156e66ef7f1bc0078d3cde55c83095c3411223",
       "bytes": 1647128,
       "uniqueTriangles": 11916,
       "meshes": 34,
@@ -808,7 +1079,7 @@
     "goat": {
       "id": "goat",
       "url": "/play/assets/models/world/goat.glb",
-      "sha256": "e8eb5dc4df82e4ea3b494674f76c0d74ece4ad2225521e9c4d3fbca5ec243720",
+      "sha256": "485dbb7a31beeeb879dbc33f90423c3682ed6c5cfa7459711dbdb8111103c21a",
       "bytes": 847232,
       "uniqueTriangles": 17544,
       "meshes": 32,
@@ -871,7 +1142,7 @@
         "far": {
           "id": "goatFar",
           "url": "/play/assets/models/world/goat-far.glb",
-          "sha256": "9ef76ecfca403278cf0ad27bd6e0d4f7f98129ec359e28e0e5dc00580e76fce8",
+          "sha256": "b9203feb3f441fc7c3fdf3ce09b095f8a20d20a039c9da28493adf4e18042d01",
           "bytes": 476384,
           "uniqueTriangles": 4062,
           "meshes": 26,
@@ -935,7 +1206,7 @@
     "goatKid": {
       "id": "goatKid",
       "url": "/play/assets/models/world/goat-kid.glb",
-      "sha256": "899cf03233c2e9bdcc395ebf4fbc2c8b889128626852a8931f0e2c4720bea7c3",
+      "sha256": "3bb913f215ac9e76c4af9762c811a7884e0f6ab9fc0b25116150f09a723d8788",
       "bytes": 719844,
       "uniqueTriangles": 12744,
       "meshes": 31,
@@ -997,7 +1268,7 @@
         "far": {
           "id": "goatKidFar",
           "url": "/play/assets/models/world/goat-kid-far.glb",
-          "sha256": "25b907e30baf41e0ab6f909be6a60ce70944a55a02b502212619cc84f48ebf85",
+          "sha256": "886b9d7d9c8e6d8977a54290e5e455792744e4e5111a594b9585896728b9acb9",
           "bytes": 460836,
           "uniqueTriangles": 3606,
           "meshes": 25,
@@ -1060,8 +1331,8 @@
     "pond": {
       "id": "pond",
       "url": "/play/assets/models/world/pond.glb",
-      "sha256": "2b2a36231bc4a059fa578fdf0bfdee8cedce01e371f4a2dafe7e895fab3bda9b",
-      "bytes": 558036,
+      "sha256": "ebb5e2e90d13165eaf74819bea24329923c1acd05d317d8e52b63010b5228c56",
+      "bytes": 558816,
       "uniqueTriangles": 8420,
       "meshes": 16,
       "nodes": 25,
@@ -1233,7 +1504,7 @@
     "market": {
       "id": "market",
       "url": "/play/assets/models/world/market.glb",
-      "sha256": "c40be41e85f6068867108efd6daf09e12726b833efb0225fb001a13fe734a807",
+      "sha256": "8c63154462a364b748f156d5d8af44aeb79009f83dba117e9d957df577e82d33",
       "bytes": 2157684,
       "uniqueTriangles": 52172,
       "meshes": 47,
@@ -1291,7 +1562,7 @@
     "barn": {
       "id": "barn",
       "url": "/play/assets/models/prototype/barn.glb",
-      "sha256": "25a177e03f24debe3581990244132950d1a240b94ec9bf727b0e5353f05780c2",
+      "sha256": "d667dad6e34b75c28eff6f67f757314b34c036614ac1fff76b2fc8b3c84ca1d9",
       "bytes": 875472,
       "uniqueTriangles": 12192,
       "meshes": 18,
@@ -1344,8 +1615,8 @@
     "cow": {
       "id": "cow",
       "url": "/play/assets/models/prototype/cow.glb",
-      "sha256": "540c61f55ca892fed09c0d55c1b43414a8dbe0ede2ad847167799ae91f6d5a2b",
-      "bytes": 417292,
+      "sha256": "3df2016c4d77c98c15eba0441cf1e7d70aad7d5c34502f98d99b47e525c2df40",
+      "bytes": 417852,
       "uniqueTriangles": 12766,
       "meshes": 35,
       "nodes": 53,
@@ -1432,12 +1703,12 @@
     "crops": {
       "id": "crops",
       "url": "/play/assets/models/prototype/crops.glb",
-      "sha256": "90d9b1778adf73d98ca01c0e30f3bf0f393762b936ddc38f8e20f7adffe61421",
-      "bytes": 319836,
-      "uniqueTriangles": 10888,
-      "meshes": 30,
-      "nodes": 44,
-      "textures": 0,
+      "sha256": "12de17691e12bcfedb80d11bb1fec9edb73195f3bae26f522fc3ecf8afde5a2f",
+      "bytes": 495268,
+      "uniqueTriangles": 13388,
+      "meshes": 36,
+      "nodes": 50,
+      "textures": 1,
       "animations": [],
       "bounds": {
         "min": [
@@ -1494,29 +1765,32 @@
     "props": {
       "id": "props",
       "url": "/play/assets/models/prototype/props.glb",
-      "sha256": "7cf9088a13a74b0d17b7b2d0616198cfb5d0da6a86203c9cbd1b545eddb6455e",
-      "bytes": 450732,
-      "uniqueTriangles": 2348,
-      "meshes": 12,
-      "nodes": 20,
-      "textures": 2,
+      "sha256": "27e84f23455c43fe6b970536208c2b5efd46c895990ac9ca528ace98cbf8dff8",
+      "bytes": 530732,
+      "uniqueTriangles": 2430,
+      "meshes": 15,
+      "nodes": 26,
+      "textures": 3,
       "animations": [],
       "bounds": {
         "min": [
           -1.100000023841858,
-          -0.20218439102172853,
-          -0.5209734439849854
+          -1,
+          -0.9898214340209961
         ],
         "max": [
           1.100000023841858,
-          0.78104168176651,
-          0.607393205165863
+          1,
+          0.9898214340209961
         ]
       },
       "templates": [
         "feed_trough",
         "water_trough",
         "milk_pail",
+        "farm_drops",
+        "farm_ripples",
+        "ground_mask",
         "crate",
         "feed_bag",
         "pump",
@@ -1538,23 +1812,23 @@
     "vegetation": {
       "id": "vegetation",
       "url": "/play/assets/models/prototype/vegetation.glb",
-      "sha256": "b74c620fba1635bd1cb4f4c1b3fcfadf75af2248a9b4cf67a62505beb547ea92",
-      "bytes": 483124,
-      "uniqueTriangles": 12962,
-      "meshes": 11,
-      "nodes": 16,
+      "sha256": "940ae370be24f3eb83aefe39838d84e867e2dfc00e5c056a59265c3cd3d122cd",
+      "bytes": 511968,
+      "uniqueTriangles": 14024,
+      "meshes": 12,
+      "nodes": 17,
       "textures": 1,
       "animations": [],
       "bounds": {
         "min": [
           -1.8539490699768066,
           -0.007752757053822279,
-          -2.1529581546783447
+          -2.346588134765625
         ],
         "max": [
-          2.4826080799102783,
-          4.515624046325684,
-          2.070836067199707
+          2.2768616676330566,
+          4.775000095367432,
+          2.5211923122406006
         ]
       },
       "templates": [
@@ -1578,32 +1852,35 @@
         "far": {
           "id": "vegetationFar",
           "url": "/play/assets/models/world/vegetation-far.glb",
-          "sha256": "364f6a72135c3cf2776d0bf962774d5a602007424b3470c9e45887c3e5758e5a",
-          "bytes": 169716,
-          "uniqueTriangles": 1640,
-          "meshes": 9,
-          "nodes": 14,
-          "textures": 1,
+          "sha256": "c02a297a9942a5124517456685315a3312306a64c1f2d0af2f7129fda78b9f18",
+          "bytes": 439624,
+          "uniqueTriangles": 5574,
+          "meshes": 18,
+          "nodes": 26,
+          "textures": 3,
           "animations": [],
           "bounds": {
             "min": [
-              -1.8512132167816162,
+              -2.1993730068206787,
               -0.008180925622582436,
-              -2.1517155170440674
+              -2.461879253387451
             ],
             "max": [
-              2.4820525646209717,
-              4.5029296875,
-              2.0495805740356445
+              3.024928331375122,
+              6.172601222991943,
+              2.4763715267181396
             ]
           },
           "templates": [
             "banana",
             "palm",
+            "palm_1",
+            "palm_2",
             "grass",
+            "verge_flowers",
             "shrub"
           ],
-          "normalMaps": 0,
+          "normalMaps": 1,
           "roles": [
             "banana",
             "palm",
@@ -1624,27 +1901,27 @@
     "path": {
       "id": "path",
       "url": "/play/assets/models/prototype/path.glb",
-      "sha256": "82c3235227a7739aa34e8e73cd0e0560e82db095fbd0932a1cef2c645f998329",
-      "bytes": 106940,
-      "uniqueTriangles": 1212,
+      "sha256": "715aab89b6717afe96be21c3dc4b27c3b561fef363b22330fb4d4ecadcdc97cc",
+      "bytes": 215248,
+      "uniqueTriangles": 5244,
       "meshes": 2,
       "nodes": 3,
       "textures": 1,
       "animations": [],
       "bounds": {
         "min": [
-          -1,
-          0,
-          -1
+          -1.1494202613830566,
+          -0.006000000052154064,
+          -1.1100000143051147
         ],
         "max": [
-          1,
+          1.142428994178772,
           0.03700000047683716,
-          1
+          1.093999981880188
         ]
       },
       "templates": [
-        "compacted_soil_path",
+        "path_moist_tropical_loam",
         "path_warm_lime_concrete"
       ],
       "roles": {},

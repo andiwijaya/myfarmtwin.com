@@ -221,8 +221,8 @@ function go(view,scroll=false){
  ++assetRequest;
  if(placement)cancelPlacement();
  const target=view===HOUSE_KIND?homePlacement()?.id||view:['barn','coop','goatShelter','pond','market'].includes(view)?facilityFor(view)?.id||view:view;
- selected=target;mixer.zone=target;world?.select(target);world?.focus(target);renderCare(false);root.scrollTop=0;
- if(target!=='overview')setCareOpen(true);
+ if(target!=='overview') setCareOpen(true);
+ selected=target;mixer.zone=target;world?.select(target);world?.resize();world?.focus(target);renderCare(false);root.scrollTop=0;
  if(scroll&&matchMedia('(max-width:760px)').matches)carePanel.scrollIntoView({behavior:'instant',block:'start'});
 }
 /** @param {string} id */function select(id){
@@ -429,8 +429,8 @@ function jumpPreview(){
   limit:L('Belum siap dalam 72 jam.','No harvest within 72h.')});
  const {tick,hours,ready,expected,reason}=forecast;
  box.replaceChildren(node('h2',L('Ke panen berikutnya','Next harvest')),node('p',reasons[reason]),
-  node('p',L('Hari ','Day ')+(1+Math.floor(tick/24))+' · '+String(tick%24).padStart(2,'0')+':00 · '+fmt(forecast.water,1)+' L · '+ready.length+L(' petak siap',' ready beds')));
- if(hours>0&&reason!=='limit')box.append(button(L('Majukan ','Advance ')+hours+L(' jam',' hours'),async()=>{
+  node('p',L('Hari ','Day ')+(1+Math.floor(tick/24))+' · '+String(tick%24).padStart(2,'0')+':00 · '+fmt(forecast.water,1)+' L · '+ready.length+L(' petak siap',ready.length===1?' ready bed':' ready beds')));
+ if(hours>0&&reason!=='limit')box.append(button(L('Majukan ','Advance ')+hours+L(' jam',hours===1?' hour':' hours'),async()=>{
   d.close();const result=await command('jump',{hours,expected},reasons[reason]);
   if(result?.ok){if(ready.length)chosen=ready;go('garden');}
  },'jump-confirm','primary wide'));
@@ -463,7 +463,7 @@ function groupBeds(){
    return;
   }
   const help=action==='water'?fmt(q.water,1)+' L · '+L('sisa ','left ')+fmt(q.waterLeft,1)+' L':
-   action==='plant'?q.seeds+L(' benih · sisa ',' seeds · left ')+q.seedLeft+' · 0 '+L('koin','coins'):'+'+q.harvest+L(' hasil',' produce');
+   action==='plant'?q.seeds+L(' benih · sisa ',q.seeds===1?' seed · left ':' seeds · left ')+q.seedLeft+' · 0 '+L('koin','coins'):'+'+q.harvest+L(' hasil',' produce');
   const plots=chosen.slice(),crop=seed,expected=s.revision;
   const resultLabel=labels[action]+' · '+q.applied.length+'/'+chosen.length+' · '+help;
   const b=button(primary?resultLabel:labels[action]+' · '+q.applied.length,async()=>{
@@ -498,15 +498,17 @@ function groupBeds(){
 function editBeds(){
  const d=dialog('choice-dialog'),box=el('choice-body'),s=session.state;
  let local=[...chosen],crop=seed;
+ /** @param {string} action */
+ function restoreChoice(action){box.querySelector(/** @type {'button'} */('[data-action="'+action+'"]'))?.focus({preventScroll:true});}
  const paint=()=>{
   box.replaceChildren(node('h2',L('Pilih petak & benih','Choose beds & seeds')));
   const line=node('div','','field-row'),grid=node('div','','plot-grid');
   for(const kind of Object.keys(COZY_CROPS)){
-   const choice=button(name(kind)+' · '+s.seeds[kind],()=>{crop=kind;paint();},'pick-'+kind);
+   const choice=button(name(kind)+' · '+s.seeds[kind],()=>{crop=kind;paint();restoreChoice('pick-'+kind);},'pick-'+kind);
    choice.setAttribute('aria-pressed',String(crop===kind));line.append(choice);
   }
   const count=node('div','','field-row');
-  for(const n of [1,2,3,s.plots.length])count.append(button(L('Awal ','First ')+n,()=>{local=s.plots.slice(0,n).map(p=>p.id);paint();},'size-'+n));
+  for(const n of [1,2,3,s.plots.length])count.append(button(L('Awal ','First ')+n,()=>{local=s.plots.slice(0,n).map(p=>p.id);paint();restoreChoice('size-'+n);},'size-'+n));
   for(const plot of s.plots){
    const id=plot.id,b=button(String(id+1)+(cropReady(plot.crop)?' ✓':plot.crop?' •':''),()=>{
     local=local.includes(id)?local.filter(v=>v!==id):[...local,id];paint();
@@ -571,7 +573,7 @@ function facilityPanel(f){const state=session.state,capacity=facilityCapacity(f)
  const actions=node('div','','actions');actions.append(button(L('Isi pakan','Fill feeder'),()=>command('feed',{facility:f.id}),'feed-'+f.id));actions.append(button(f.kind==='pond'?L('Ganti air 200 L','Exchange 200 L water'):L('Isi air','Fill drinker'),()=>command('waterFacility',{facility:f.id}),'water-'+f.id));actions.append(button(L('Bersihkan gratis','Clean for free'),()=>command('clean',{facility:f.id}),'clean-'+f.id));const packageInfo=COZY_SUPPLIES[f.kind];actions.append(button(L('Beli pakan ','Buy feed ')+fmt(packageInfo.feed/1000,1)+' kg · '+packageInfo.price,()=>command('buyFeed',{facility:f.id}),'buy-feed-'+f.id));if(f.kind==='pond')actions.append(button(f.enabled?L('Matikan aerator','Turn aerator off'):L('Nyalakan aerator','Turn aerator on'),()=>command('toggleAerator',{facility:f.id}),'aerator-'+f.id));
  if(f.kind!=='goatShelter'){const amount=f.kind==='coop'?f.pending:f.kind==='barn'?f.animals.reduce((/** @type {number} */n,/** @type {any} */a)=>n+a.ready,0)/1000:f.animals.filter((/** @type {any} */a)=>a.massG>=500).reduce((/** @type {number} */n,/** @type {any} */a)=>n+a.count*a.massG/1000,0),unit=f.kind==='coop'?L(' butir',' eggs'):f.kind==='barn'?' L':' kg';stat(root,L('Siap dikumpulkan','Ready to collect'),fmt(amount,2)+unit);const collect=button(f.kind==='coop'?L('Ambil telur','Collect eggs'):f.kind==='barn'?L('Perah susu','Milk cows'):L('Panen ikan matang','Harvest mature fish'),()=>command('collect',{facility:f.id}),'collect-'+f.id,'primary');collect.disabled=amount<=0;actions.append(collect);}
  const buy=button(L('Tambah hewan · ','Add animals · ')+COZY_COSTS.animal[/** @type {keyof typeof COZY_COSTS.animal} */(f.kind)],()=>command('buyAnimal',{facility:f.id}),'buy-animal-'+f.id);buy.disabled=count>=capacity.animals;actions.append(buy);root.append(actions);
- const animals=node('div','','herd-list');for(const animal of f.animals){const row=node('div','','animal-row'),info=node('div');info.append(node('span',name(animal.species)+(animal.count>1?' × '+animal.count:'')),node('small',L('Kondisi ','Condition ')+fmt(animal.condition*100)+'%'+(['goat','fish'].includes(animal.species)?L(' · tumbuh ',' · grown ')+fmt(animal.growth*100)+'%':'')));row.append(info,button(L('Lihat','View'),()=>select(animal.id),'focus-'+animal.id));if(animal.species==='goat'){const quote=quoteAnimal(state,f.id,animal.id);row.append(button(L('Jual · ','Sell · ')+(quote?.price||0),()=>command('sellAnimal',{facility:f.id,animal:animal.id,quote}),'sell-animal-'+animal.id));}animals.append(row);}root.append(animals);const extras=node('div','','actions');if(f.kind!=='pond')extras.append(button(L('Lihat interior','View interior'),()=>go('inside:'+f.id),'interior-'+f.id));extras.append(button(L('Pindahkan','Move'),()=>beginMove(f.id),'move-'+f.id),button(L('Upgrade · ','Upgrade · ')+(50*(f.level+1)),()=>command('upgrade',{facility:f.id}),'upgrade-'+f.id));const auto=button(f.auto?L('Otomatis: hidup','Automatic care: on'):L('Otomatis: mati','Automatic care: off'),()=>command('toggleAuto',{facility:f.id}),'auto-'+f.id);auto.disabled=!capacity.autoAvailable;extras.append(auto);root.append(extras);if(!capacity.autoAvailable)root.append(node('p',L('Upgrade membuka isi pakan dan air otomatis dari stok milikmu.','Upgrade unlocks automatic feed and water from your existing supplies.'),'notice'));}
+ const animals=node('div','','herd-list');for(const animal of f.animals){const row=node('div','','animal-row'),info=node('div');info.append(node('span',name(animal.species)+(animal.count>1?' × '+animal.count:'')),node('small',L('Kondisi ','Condition ')+fmt(animal.condition*100)+'%'+(['goat','fish'].includes(animal.species)?L(' · tumbuh ',' · grown ')+fmt(animal.growth*100)+'%':'')));row.append(info,button(L('Lihat','View'),()=>select(animal.id),'focus-'+animal.id));if(animal.species==='goat'){const quote=quoteAnimal(state,f.id,animal.id);row.append(button(L('Jual · ','Sell · ')+(quote?.price||0),()=>command('sellAnimal',{facility:f.id,animal:animal.id,quote}),'sell-animal-'+animal.id));}animals.append(row);}root.append(animals);const extras=node('div','','actions');if(f.kind!=='pond')extras.append(button(selected==='inside:'+f.id?L('Lihat luar','View exterior'):L('Lihat interior','View interior'),()=>go(selected==='inside:'+f.id?f.id:'inside:'+f.id),'interior-'+f.id));extras.append(button(L('Pindahkan','Move'),()=>beginMove(f.id),'move-'+f.id),button(L('Upgrade · ','Upgrade · ')+(50*(f.level+1)),()=>command('upgrade',{facility:f.id}),'upgrade-'+f.id));const auto=button(f.auto?L('Otomatis: hidup','Automatic care: on'):L('Otomatis: mati','Automatic care: off'),()=>command('toggleAuto',{facility:f.id}),'auto-'+f.id);auto.disabled=!capacity.autoAvailable;extras.append(auto);root.append(extras);if(!capacity.autoAvailable)root.append(node('p',L('Upgrade membuka isi pakan dan air otomatis dari stok milikmu.','Upgrade unlocks automatic feed and water from your existing supplies.'),'notice'));}
 /** @param {string} action @param {string} [id] @param {string} [choice] @param {number} [quantity] */
 function operate(action,id,choice,quantity){
  const expected=session.state.revision;
@@ -678,12 +680,13 @@ function kitchenPanel(t){
  if(t.kind==='warung')root.append(portrait('sari',L('Jual ke pembeli','Sell to customers')));
  if(t.job){
   const job=t.job,p=RECIPES[job.recipe],hours=job.finish-s.tick;
-  const collect=button((hours>0?L('Sisa ','Remaining ')+hours+L(' jam',' hours'):L('Ambil ','Collect '))+ ' · '+name(p.good),async()=>{
+  const collect=button((hours>0?L('Sisa ','Remaining ')+hours+L(' jam',hours===1?' hour':' hours'):L('Ambil ','Collect '))+ ' · '+name(p.good),async()=>{
    const result=await operate('take',t.id);if(result?.ok){stored=false;pickGood(p.good);}
   },'take-product','primary wide');
   collect.disabled=hours>0;
   root.append(collect,node('p',L('Bahan telah terpakai. Satu slot dicadangkan.','Ingredients used. One slot is reserved.')));
  }else{
+  root.append(node('p',L('Nilai tambah dihitung sebelum pembulatan. Pecahan koin disimpan.','Value added is shown before rounding. Fractions carry over.')));
   const options=Object.entries(RECIPES).filter(([,p])=>p.kind===t.kind).map(([id])=>({id,q:recipeQuote(s,id)}));
   options.sort((a,b)=>Number(!!a.q.missing)-Number(!!b.q.missing));
   for(const {id,q} of options){
@@ -877,6 +880,12 @@ function renderCare(restoreFocus=true){const focus=restoreFocus&&document.active
  el('nav-house').textContent=name(HOUSE_KIND);
  document.querySelector('.world-heading')?.classList.toggle('compact',view!=='overview');const title=house?name(HOUSE_KIND):plot?L('Petak ','Bed ')+(plot.id+1):facility?name(facility.kind):view==='garden'?L('Kebun sayur.','Vegetable garden.'):view==='overview'?'':name(view);el('panel-eyebrow').textContent=view==='market'||facility?.kind==='market'?L('USAHA & HASIL FARM','FARM BUSINESS & PRODUCE'):L('CATATAN FARM','FARM NOTES');if(view==='overview')el('view-title').replaceChildren(document.createTextNode(L('Sedikit lahan.','A little land.')),document.createElement('br'),document.createTextNode(L('Banyak kehidupan.','A lot of life.')));else el('view-title').textContent=(view.startsWith('inside:')?L('Di dalam · ','Inside · '):'')+title;
  const site=state.village?.sites.find(t=>t.id===entityId);
+ const dock=villageOpen?'village':house?'home':plot||view==='garden'?'garden':site?'build':view==='market'||facility?.kind==='market'?'market':facility||['coop','goatShelter','barn','pond'].includes(view)?'animals':'';
+ for(const tab of document.querySelectorAll('.quick-nav button')){
+  tab.classList.toggle('active',tab.id==='dock-'+dock);
+  if(tab.id==='dock-'+dock)tab.setAttribute('aria-current','true');else tab.removeAttribute('aria-current');
+ }
+ world?.hamlet?.pinBeds(view==='garden'&&!villageOpen?chosen:[],state);
  if(villageOpen)villagePanel();else if(site)sitePanel(site);else if(house)housePanel();else if(plot)bedPanel(plot);else if(view==='garden')gardenPanel();else if(facility?.kind==='market'||view==='market')marketPanel();else if(facility?.kind==='pump'){root.append(node('h2',name('pump')),node('p',L('Pompa mendahulukan tanaman yang paling kering. Setiap petak mendapat hingga 1 L per jam.','The pump prioritizes the driest crops. Each bed gets up to 1 L per hour.')));const actions=node('div','','actions');actions.append(button(facility.enabled?L('Matikan pompa','Turn pump off'):L('Nyalakan pompa','Turn pump on'),()=>command('togglePump',{facility:facility.id}),'toggle-pump'),button(L('Pindahkan','Move'),()=>beginMove(facility.id),'move-pump'));root.append(actions);irrigationSettings();supplies(root);}else if(facility)facilityPanel(facility);else if(['barn','coop','goatShelter','pond'].includes(view))unstarted(view);else if(item){root.append(node('h2',name(item.kind)),node('p',L('Bagian dari farm milikmu. Pindahkan dan putar untuk membuat tata letak baru.','Part of your farm. Move and rotate it to create a new arrangement.')),button(L('Pindahkan','Move'),()=>beginMove(item.id),'move-decoration'));}else overview();
  const bounds=COZY_LAND_BOUNDS[state.land.level],area=house?HOUSE_KIND:plot?'garden':facility?.kind||view;el('location-label').textContent=view==='overview'?L('SELURUH FARM','WHOLE FARM'):title.toUpperCase();el('world').dataset.selected=view;el('world').dataset.land=JSON.stringify(bounds);for(const nav of document.querySelectorAll('.destinations [data-view]'))nav.classList.toggle('active',nav.getAttribute('data-view')===area);if(session.readOnly){const warning=node('p',explain(session.status),'read-only');root.prepend(warning);for(const b of root.querySelectorAll('button'))if(!b.dataset.action?.startsWith('focus')&&!b.dataset.action?.startsWith('interior'))b.disabled=true;}if(focus){const next=root.querySelector('[data-action="'+CSS.escape(focus)+'"]');if(next instanceof HTMLElement)next.focus({preventScroll:true});}}
 function renderSaveStatus(){el('save-status').textContent=busy?L('Menyimpan…','Saving…'):session.readOnly?explain(session.status):session.status==='saveReady'?L('Tanpa akun · progres tersimpan setelah tindakan pertama.','No account · progress saves after your first action.'):session.status==='saveMigrationPreview'?L('Progres lama terbaca. Arsip dibuat sebelum perubahan pertama.','Legacy progress loaded. An archive is saved before your first change.'):L('Progres tersimpan di perangkat ini · tanpa akun','Progress saved on this device · no account');}

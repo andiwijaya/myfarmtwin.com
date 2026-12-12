@@ -151,8 +151,8 @@ export class CozyWorld{
   if(!a||!b)return;
   this.transition=null;
   this.controls.target.set((a.x+b.x)/2,.37,(a.z+b.z)/2+.28);
-  this.camera.position.copy(this.controls.target).add(v(-2.4,3.12,-5.48));
-  this.camera.fov=51;this.camera.updateProjectionMatrix();this.controls.update();
+  this.camera.position.copy(this.controls.target).add(v(-2.8,2.46,-4.82));
+  this.camera.fov=50;this.camera.updateProjectionMatrix();this.controls.update();
   this.farmActivity?.welcome(a.id);
  }
  restoreCameraPreference(){
@@ -247,18 +247,23 @@ export class CozyWorld{
   this.renderer.setSize(Math.floor(rect.width),Math.floor(rect.height),false);
  }
  /** @param {string} quality */
- setQuality(quality){this.quality=quality;const ratio=quality==='high'?2:quality==='balanced'?1:Math.min(window.devicePixelRatio||1,1.5);this.renderer.setPixelRatio(ratio);this.host.dataset.quality=quality;
+ setQuality(quality){this.quality=quality;const ratio=quality==='low'?.8:quality==='high'?2:quality==='balanced'?1:Math.min(window.devicePixelRatio||1,1.5);this.renderer.setPixelRatio(ratio);this.host.dataset.quality=quality;
   if(this.sun){
-   const n=quality==='high'?2048:quality==='balanced'?768:1536;
+   const n=quality==='low'?512:quality==='high'?2048:quality==='balanced'?768:1536;
    if(this.sun.shadow.mapSize.x!==n){
     this.sun.shadow.mapSize.set(n,n);
     this.sun.shadow.map?.dispose();this.sun.shadow.map=null;
    }
   }
+  this.scene.traverse(obj=>{
+   if(obj instanceof THREE.LOD&&obj.levels[1]&&obj.userData.farDistance){
+    obj.levels[1].distance=obj.userData.farDistance*(quality==='low'?.56:quality==='balanced'?.74:quality==='high'?1.22:1);
+   }
+  });
   if(this.farmTraffic)this.syncVergeScenery(this.farmTraffic);
   if(this.controls)this.resize();}
  /** @param {string} name @param {string} [node] */
- clone(name,node){const asset=this.models.get(name);if(!asset)throw Error('Missing GLB: '+name);const source=node?asset.scene.getObjectByName(node):asset.scene;if(!source)throw Error('Missing GLB template: '+name+'/'+node);const roots=/** @type {THREE.Object3D[]} */([]),group=new THREE.Group(),far=this.models.get(name+':far'),farSource=node?far?.scene.getObjectByName(node):far?.scene;const make=(/** @type {THREE.Object3D} */root,/** @type {string} */url)=>{const object=cloneSkeleton(root);roots.push(object);object.traverse(child=>{child.userData.glbAsset=url;if(child instanceof THREE.Mesh){child.castShadow=true;child.receiveShadow=true;}});return object;};if(farSource){const lod=new THREE.LOD();lod.addLevel(make(source,this.manifest.assets[name].url),0);lod.addLevel(make(farSource,this.manifest.assets[name].lod.far.url),this.manifest.assets[name].lod.far.distance||28);group.add(lod);}else group.add(make(source,this.manifest.assets[name].url));group.userData.glbAsset=this.manifest.assets[name].url;group.userData.animationRoots=roots;return group;}
+ clone(name,node){const asset=this.models.get(name);if(!asset)throw Error('Missing GLB: '+name);const source=node?asset.scene.getObjectByName(node):asset.scene;if(!source)throw Error('Missing GLB template: '+name+'/'+node);const roots=/** @type {THREE.Object3D[]} */([]),group=new THREE.Group(),far=this.models.get(name+':far'),farSource=node?far?.scene.getObjectByName(node):far?.scene;const make=(/** @type {THREE.Object3D} */root,/** @type {string} */url)=>{const object=cloneSkeleton(root);roots.push(object);object.traverse(child=>{child.userData.glbAsset=url;if(child instanceof THREE.Mesh){child.castShadow=true;child.receiveShadow=true;}});return object;};if(farSource){const lod=new THREE.LOD();lod.addLevel(make(source,this.manifest.assets[name].url),0);lod.addLevel(make(farSource,this.manifest.assets[name].lod.far.url),(this.manifest.assets[name].lod.far.distance||28)*(this.quality==='low'?.56:this.quality==='balanced'?.74:this.quality==='high'?1.22:1),.10);lod.userData.farDistance=this.manifest.assets[name].lod.far.distance||28;group.add(lod);}else group.add(make(source,this.manifest.assets[name].url));group.userData.glbAsset=this.manifest.assets[name].url;group.userData.animationRoots=roots;return group;}
  /** @param {string} name @param {string[]} nodes */
  template(name,nodes){const source=this.models.get(name)?.scene;const node=nodes.find(n=>source?.getObjectByName(n));if(!node)throw Error('Missing template '+name+'/'+nodes.join(','));return this.clone(name,node);}
  /** Instance repeated scenery directly from loaded GLB meshes. @param {string} model @param {string} node @param {THREE.Matrix4[]} transforms @param {boolean} [shadows] */
@@ -291,20 +296,20 @@ export class CozyWorld{
    if(traffic.onRoad({x,z},.8)){clearedTrees++;continue;}
    if(i%4===0){
     bananas.push(sceneryMatrix(x,z,i*2.37,1.13));
-    if(this.quality!=='balanced'&&!traffic.onRoad({x:x+.97,z:z+.38},1)){
+    if(!['balanced','low'].includes(this.quality)&&!traffic.onRoad({x:x+.97,z:z+.38},1)){
      bananas.push(sceneryMatrix(x+.97,z+.38,i*1.39,.73));
      if(!traffic.onRoad({x:x+.5,z:z-.65}))grass.push(sceneryMatrix(x+.5,z-.65,i,1.8));
      if(!traffic.onRoad({x:x-.6,z:z-.66}))flowers.push(sceneryMatrix(x-.6,z-.66,i,1.1));
     }
    }else palms[i%3].push(sceneryMatrix(x,z,i*2.37,.87+(i%5)*.083));
   }
-  const tufts=this.quality==='balanced'?78:this.quality==='high'?226:154;
+  const tufts=this.quality==='low'?40:this.quality==='balanced'?78:this.quality==='high'?226:154;
   for(let i=0;i<tufts;i++){
    const x=-42+((i*37.51)%84),z=-32+((i*29.71)%64);
    if((Math.abs(x)<30&&Math.abs(z)<25)||traffic.onRoad({x,z}))continue;
    grass.push(sceneryMatrix(x,z,i*.73,.6+(i%7)*.08));
   }
-  palms.forEach((list,i)=>this.instanceScenery('vegetation',i?'palm_'+i:'palm',list,this.quality!=='balanced',this.vergeScenery));
+  palms.forEach((list,i)=>this.instanceScenery('vegetation',i?'palm_'+i:'palm',list,!['balanced','low'].includes(this.quality),this.vergeScenery));
   this.instanceScenery('vegetation','verge_flowers',flowers,false,this.vergeScenery);
   this.instanceScenery('vegetation','banana',bananas,true,this.vergeScenery);
   this.instanceScenery('vegetation','grass',grass,true,this.vergeScenery);
@@ -374,7 +379,7 @@ export class CozyWorld{
  }
  /** @param {THREE.Group} group @param {any} facility @param {any} item */
  syncFacility(group,facility,item){group.userData.aeratorOn=!!facility.enabled;const bubbles=group.getObjectByName('aerator_bubbles');if(bubbles)bubbles.visible=!!facility.enabled;for(const name of ['feed_contents','feed_surface','water_contents','water_surface','nest_eggs'])group.traverse(child=>{if(child.name===name)child.visible=name==='feed_contents'||name==='feed_surface'?facility.feedG>0:name==='water_contents'||name==='water_surface'?facility.waterMl>0:facility.pending>0;});
-  const water=group.getObjectByName('water_surface');if(water)water.traverse(child=>{if(child instanceof THREE.Mesh){const mats=Array.isArray(child.material)?child.material:[child.material];for(const material of mats){if(material instanceof THREE.MeshStandardMaterial){material.transparent=true;material.opacity=.55;material.roughness=.18;material.depthWrite=false;}}}});
+  const water=group.getObjectByName('water_surface');if(water)water.traverse(child=>{if(child instanceof THREE.Mesh){const mats=Array.isArray(child.material)?child.material:[child.material];for(const material of mats){if(material instanceof THREE.MeshStandardMaterial){material.transparent=true;material.opacity=.39;material.roughness=.23;material.depthWrite=false;}}}});
   const shown=facility.animals.flatMap((/** @type {any} */animal)=>Array.from({length:animal.count},(_,member)=>({animal,member})));for(let i=0;i<shown.length;i++){const {animal,member}=shown[i],renderId=member===0?animal.id:animal.id+'.member.'+member;const model=animal.species==='chicken'?'chicken':animal.species==='goat'?(animal.growth<.45?'goatKid':'goat'):animal.species==='fish'?'fish':'cow';let entry=this.animals.get(renderId);if(entry&&entry.model!==model){this.removeAnimal(renderId);this.discard(entry.group);this.entities.delete(renderId);entry=null;}
    if(!entry){const clone=this.clone(model);this.bind(clone,renderId,animal.id);const animation=createAnimalAnimation(clone.userData.animationRoots,this.models.get(model).animations),{mixers,actions}=animation;entry={group:clone,animation,mixers,actions,active:'',baseActivity:'idle',model,facilityId:facility.id,index:i,item,override:null};this.animals.set(renderId,entry);for(const mixer of mixers)mixer.setTime(i*.67);}
    entry.item=item;entry.index=i;entry.facilityId=facility.id;entry.group.scale.setScalar(animal.species==='fish'?clamp(Math.cbrt(animal.massG/500),.25,1.4):1);entry.fed=facility.feedG>0||facility.forageG>0;entry.watered=facility.waterMl>0;
@@ -508,12 +513,24 @@ export class CozyWorld{
     offset=v(10,13,16);
    }else if(item){
     point=v(item.x,inside?1:.7,item.z);
-    if(inside)offset=v(.1,1.3,2.8);
+    if(inside){
+     const resident=[...this.animals.values()].find(a=>a.item.id===entityId);
+     if(resident){
+      // Look across the aisle from the near side of the centre posts.
+      const cow=item.kind==='barn',hen=item.kind==='coop';
+      point=resident.group.position.clone().add(v(0,cow?.86:hen?.24:.51,0));
+      const local=point.clone().sub(v(item.x,0,item.z)).applyAxisAngle(UP,-item.rotation);
+      const side=local.x<0?-1:1;
+      offset=v(side*(hen?.93:.55)-local.x,cow?1.13:hen?.71:.97,hen?1.03:cow?2.15:1.67);
+     }else offset=v(.78,1.3,2.8);
+    }
     else if(item.kind==='pond'){
-     // Size the initial view for portrait windows even when the controls are open.
+     // Leave room for the taller canvas when the phone sheet collapses.
+     // Looking along the short axis exposes the fish and keeps trees out of the foreground.
      const windowAspect=window.innerWidth/window.innerHeight||this.camera.aspect;
-     const framingAspect=Math.min(this.camera.aspect,windowAspect);
-     offset=v(11.4,3.25,14).multiplyScalar(Math.max(1,1.1/framingAspect));
+     const framingAspect=Math.max(.35,Math.min(this.camera.aspect,1.18*windowAspect));
+     point.y=.33;
+     offset=v(1.8,12.6,13.2).multiplyScalar(Math.max(1,1/framingAspect));
     }
     else if(item.kind===HOUSE_KIND){
      ({point,offset}=this.houseCamera(item));
@@ -630,7 +647,7 @@ export class CozyWorld{
    }
    this.renderer.render(this.scene,this.camera);
   }
-  if(Math.floor(now/1000)!==Math.floor((now-elapsed)/1000)){this.host.dataset.triangles=String(this.renderer.info.render.triangles);this.host.dataset.drawCalls=String(this.renderer.info.render.calls);this.host.dataset.geometries=String(this.renderer.info.memory.geometries);this.host.dataset.textures=String(this.renderer.info.memory.textures);const sorted=[...this.frameSamples].sort((a,b)=>a-b);this.host.dataset.frameMedianMs=sorted.length?sorted[Math.floor(sorted.length/2)].toFixed(2):'0';this.host.dataset.frameP95Ms=sorted.length?sorted[Math.floor(sorted.length*.95)].toFixed(2):'0';this.host.dataset.animationStates=JSON.stringify([...this.animals.values()].reduce((counts,entry)=>{counts[entry.active]=(counts[entry.active]||0)+1;return counts;},/** @type {Record<string,number>} */({})));this.host.dataset.animalModels=String(this.animals.size);let lodNear=0,lodFar=0;this.scene.traverse(node=>{if(node instanceof THREE.LOD){if(node.getCurrentLevel()===0)lodNear++;else lodFar++;}});this.host.dataset.lodNear=String(lodNear);this.host.dataset.lodFar=String(lodFar);this.host.dataset.camera=JSON.stringify({x:+this.camera.position.x.toFixed(2),y:+this.camera.position.y.toFixed(2),z:+this.camera.position.z.toFixed(2)});this.host.dataset.cameraState=JSON.stringify(this.cameraSnapshot());}
+  if(Math.floor(now/1000)!==Math.floor((now-elapsed)/1000)){this.host.dataset.triangles=String(this.renderer.info.render.triangles);this.host.dataset.drawCalls=String(this.renderer.info.render.calls);this.host.dataset.geometries=String(this.renderer.info.memory.geometries);this.host.dataset.materialClones=String(this.ownedMaterials.size);this.host.dataset.textures=String(this.renderer.info.memory.textures);const sorted=[...this.frameSamples].sort((a,b)=>a-b);this.host.dataset.frameMedianMs=sorted.length?sorted[Math.floor(sorted.length/2)].toFixed(2):'0';this.host.dataset.frameP95Ms=sorted.length?sorted[Math.floor(sorted.length*.95)].toFixed(2):'0';this.host.dataset.animationStates=JSON.stringify([...this.animals.values()].reduce((counts,entry)=>{counts[entry.active]=(counts[entry.active]||0)+1;return counts;},/** @type {Record<string,number>} */({})));this.host.dataset.animalModels=String(this.animals.size);let lodNear=0,lodFar=0;this.scene.traverse(node=>{if(node instanceof THREE.LOD){if(node.getCurrentLevel()===0)lodNear++;else lodFar++;}});this.host.dataset.lodNear=String(lodNear);this.host.dataset.lodFar=String(lodFar);this.host.dataset.camera=JSON.stringify({x:+this.camera.position.x.toFixed(2),y:+this.camera.position.y.toFixed(2),z:+this.camera.position.z.toFixed(2)});this.host.dataset.cameraState=JSON.stringify(this.cameraSnapshot());}
   this.frame=requestAnimationFrame(t=>this.animate(t));
  }
  /** @param {any} model */

@@ -299,7 +299,7 @@
     "source": "original geometry, PBR materials, embedded original base-color and tangent-space normal textures",
     "animation": "glTF transform animation on named articulated groups; no runtime procedural mesh replacement",
     "lod": "explicit original far assets; no device performance claim",
-    "totalBytesIncludingFarLODs": 27771400
+    "totalBytesIncludingFarLODs": 27772128
   },
   "assets": {
     "village": {
@@ -1765,11 +1765,11 @@
     "props": {
       "id": "props",
       "url": "/play/assets/models/prototype/props.glb",
-      "sha256": "9a2bbf6311ab725f9d23245e713f874b3048c7ea094814b678fbeda8dfee2a33",
-      "bytes": 530004,
+      "sha256": "27e84f23455c43fe6b970536208c2b5efd46c895990ac9ca528ace98cbf8dff8",
+      "bytes": 530732,
       "uniqueTriangles": 2430,
-      "meshes": 14,
-      "nodes": 24,
+      "meshes": 15,
+      "nodes": 26,
       "textures": 3,
       "animations": [],
       "bounds": {
@@ -1788,7 +1788,8 @@
         "feed_trough",
         "water_trough",
         "milk_pail",
-        "farm_effects",
+        "farm_drops",
+        "farm_ripples",
         "ground_mask",
         "crate",
         "feed_bag",

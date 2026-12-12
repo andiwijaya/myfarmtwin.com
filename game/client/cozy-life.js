@@ -46,10 +46,10 @@ export class FarmLife{
   mesh.setMatrixAt(mesh.count,obj.matrix);mesh.setColorAt(mesh.count++,this.color.setHex(color));
  }
  /** @param {number} x @param {number} z */
- visible(x,z){const pos=this.world.camera.position;return Math.hypot(x-pos.x,z-pos.z)<(this.world.quality==='balanced'?24:54);}
+ visible(x,z){const pos=this.world.camera.position;return Math.hypot(x-pos.x,z-pos.z)<(this.world.quality==='low'?15:this.world.quality==='balanced'?24:54);}
  /** @param {number} t @param {boolean} reduce */
  update(t,reduce){
-  const light=this.world.quality==='balanced',night=this.time>=18||this.time<6;
+  const light=['low','balanced'].includes(this.world.quality),night=this.time>=18||this.time<6;
   const {sin,cos,PI}=Math,m=this.parts,r=this.ripples;
   r.count=0;m.count=0;
   this.events=this.events.filter(row=>t-row.start<1.28);
@@ -71,7 +71,8 @@ export class FarmLife{
     }
    }
    for(const pond of this.ponds){
-    if(!this.visible(pond.x,pond.z))continue;
+    const focused=this.world.currentView===pond.id;
+    if(!focused&&!this.visible(pond.x,pond.z))continue;
     const owner=this.world.entities.get(pond.id);
     if(owner?.userData.aeratorOn)for(let i=0;i<(light?4:10);i++){
      const q=(t*1.9+i*.381)%1,a=at(pond,2.7+.62*cos(2.4*i),1.75+.71*sin(i*2.4));
@@ -81,7 +82,19 @@ export class FarmLife{
     for(const actor of this.world.animals.values()){
      if(actor.facilityId!==pond.id)continue;
      const pos=actor.group.position,scale=actor.group.scale.x;
-     if(fish++<(light?12:42))this.piece(m,0x305343,pos.x,.099,pos.z,.22*scale,.011,.076*scale,actor.group.rotation.y);
+     if(fish++<(light?12:42)){
+      const angle=actor.group.rotation.y;
+      this.piece(m,0x153f39,pos.x,.099,pos.z,.26*scale,.011,.09*scale,angle);
+      if(focused&&fish<=(light?6:12)){
+       // A glint on the dorsal fin and a tapering wake follow real fish, including on Low.
+       const wake=(t*.83+fish*.38)%1;
+       this.piece(m,0xf0ca79,pos.x,pos.y+.095*scale,pos.z,.142*scale,.023*scale,.049*scale,angle);
+       if(wake<.78){
+        const tail=(.21+.25*wake)*scale;
+        this.piece(r,0xb3e8dd,pos.x-cos(angle)*tail,.537,pos.z+sin(angle)*tail,(.09+.18*wake)*scale,1,(.06+.13*wake)*scale,angle);
+       }
+      }
+     }
      const dt=t-(actor.override?.start??-100);
      if(actor.override?.clip==='eat'&&dt>=0&&dt<5&&fish<=12){
       const a=at(pond,cos(fish*2.4)*1.23,2.79+.51*sin(fish*2.4));

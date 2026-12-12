@@ -733,9 +733,13 @@ body .topbar{min-height:48px;height:auto;padding:calc(3px + env(safe-area-inset-
  .topbar .top-actions #care-toggle{min-width:38px;max-width:42px}
 }
 @media(max-width:385px){
- .topbar .top-actions .quality select{max-width:42px}
+ .topbar .top-actions .quality select{max-width:49px}
  .topbar .top-actions :is(button,a,select){padding-inline:2px}
  .topbar .top-actions .language select{width:36px}
+ .topbar .top-actions #data-open{min-width:25px;min-height:40px}
+ .topbar .top-actions :is(select,button){min-height:40px}
+ body .topbar .top-actions{gap:2px}
+ body .topbar .brand{font-size:15px}
  #app .quick-bar{font-size:11px}
 }
 @media(max-height:490px){
@@ -747,7 +751,13 @@ body .topbar{min-height:48px;height:auto;padding:calc(3px + env(safe-area-inset-
  #app .placement-panel:not([hidden]){max-height:56dvh}
 }
 #app .world-shell{grid-template-rows:46px minmax(0,1fr) 54px}
-#app .quick-bar #pause{min-height:44px}
+#app .quick-bar #pause{min-height:44px;min-width:44px;line-height:1.15}
+#app .camera-strip #open-album{min-width:44px}
+#app .farm-controls:has(#placement:not([hidden])) #toast{display:none}
+@media(min-width:761px){#app .quick-bar #pause{min-width:128px}}
+#app .quick-nav button.active{background:#e4efd3}
+#app .quick-nav button:active,#app .objective:active,#care-content button:active{box-shadow:inset 0 1px 10px #163d232b}
+@media(min-width:381px){.topbar .top-actions :is(button,a,select){min-height:40px}.topbar .top-actions a{display:flex;align-items:center}}
 #app .camera-strip button{min-width:44px}
 #app .quick-nav{gap:2px;padding-inline:4px}
 #app .quick-nav button{min-width:44px;padding-inline:3px}

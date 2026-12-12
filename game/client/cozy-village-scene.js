@@ -4,6 +4,7 @@ import {moduleReason,waterLimit} from './cozy-village.js';
 import {neighbors,people,guestRoute,calendar} from './cozy-calendar.js';
 import {worldPoint} from './cozy-worker-routes.js';
 import {cropReady} from './cozy-garden.js';
+import {COZY_GOODS,quoteLot} from './cozy-domain.js';
 /** @typedef {import('./cozy-domain.js').CozyState} Farm */
 /** @typedef {import('./cozy-domain.js').Placement} Place */
 /** @typedef {import('./cozy-village.js').Site} Site */
@@ -23,19 +24,22 @@ function appearance(group,site,s,world){
  const def=modules[site.kind]||orchard[site.kind];
  const height=site.kind==='tank'?1.93:site.kind==='catchment'?.84:.61;
  group.traverse(node=>{
-  if(node.name==='reservoir'){node.visible=ratio>0;node.scale.y=Math.max(.001,ratio);}
-  if(node.name==='float')node.position.y=.14+height*ratio;
-  if(node.name==='produce')node.visible=!!site.stock||!!site.job&&site.job.finish<=s.tick||(['twins','light','lantern'].includes(site.kind)&&(s.tick%24>=18||s.tick%24<6));
-  if(node.name==='friend_awning')node.visible=(s.village?.friends.sari??0)>=3;
-  if(node.name==='sapling')node.scale.setScalar(site.stock?1:.71+.29*site.work/def.hours);
-  if(node.name==='flow')node.visible=moduleReason(s,site)==='running';
-  if(node.name==='tilapia'){node.visible=site.fish>0;node.scale.setScalar(Math.cbrt(site.fish/500));}
-  if(node.name==='lettuce'){node.visible=site.active;node.scale.y=.27+.73*site.work/def.hours;}
-  if(node.name==='accent'){
+  // GLTFLoader uniquifies duplicate names across the entire template tree.
+  const role=node.name.replace(/_\d+$/,'');
+  if(role==='reservoir'){node.visible=ratio>0;node.scale.y=Math.max(.001,ratio);}
+  if(role==='float')node.position.y=.14+height*ratio;
+  if(role==='produce')node.visible=!!site.stock||!!site.job&&site.job.finish<=s.tick||(['twins','light','lantern'].includes(site.kind)&&(s.tick%24>=18||s.tick%24<6));
+  if(role==='friend_awning')node.visible=(s.village?.friends.sari??0)>=3;
+  if(role==='sapling')node.scale.setScalar(site.stock?1:.71+.29*site.work/def.hours);
+  if(role==='flow')node.visible=moduleReason(s,site)==='running';
+  if(role==='tilapia'){node.visible=site.fish>0;node.scale.setScalar(Math.cbrt(site.fish/500));}
+  if(role==='lettuce'){node.visible=site.active;node.scale.y=.27+.73*site.work/def.hours;}
+  if(role==='accent'){
    node.traverse(child=>{
     if(!(child instanceof Mesh)||Array.isArray(child.material))return;
+    if(!child.userData.baseColor)child.userData.baseColor=child.material.color.clone();
     if(!child.userData.ownedMaterials){
-     child.userData.baseColor=child.material.color.clone();child.material=child.material.clone();
+     child.material=child.material.clone();
      child.userData.ownedMaterials=true;world.ownedMaterials.add(child.material);
     }
     const sari=site.kind==='warung'&&(s.village?.friends.sari??0)>=3;
@@ -56,7 +60,7 @@ export class VillageScene{
   /** @type {Map<string,{site:Site,parts:any[]}>} */this.active=new Map();
   /** @type {Array<{who:string,x:number,z:number}>} */this.locals=[];
   /** @type {Place[]} */this.places=[];
-  this.visited=new Set();this.paintedAt=0;
+  this.visited=new Set();this.pinned=new Set();this.paintedAt=0;
  }
  /** @param {string} key @param {string} entity @param {string} label @param {Point} point @param {number} y @param {number} [size] */
  sign(key,entity,label,point,y,size=.39){
@@ -64,22 +68,45 @@ export class VillageScene{
   let marker=this.markers.get(key);
   if(marker&&marker.userData.text!==label){this.drop(key,marker);marker=undefined;}
   if(!marker){
-   const canvas=document.createElement('canvas');canvas.width=320;canvas.height=80;
+   const pin=key.startsWith('plot.');
+   const canvas=document.createElement('canvas');canvas.width=pin?80:320;canvas.height=80;
    const ctx=canvas.getContext('2d');if(!ctx)return;
+   if(pin){
+    ctx.fillStyle='#ffeb99';ctx.beginPath();ctx.arc(40,34,33,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.moveTo(23,54);ctx.lineTo(57,54);ctx.lineTo(40,79);ctx.fill();
+    ctx.fillStyle='#164333';ctx.beginPath();ctx.arc(40,34,27,0,Math.PI*2);ctx.fill();
+    ctx.font='bold 36px Segoe UI, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fffbe1';ctx.fillText(label,40,33,44);
+   }else{
    ctx.fillStyle='#6a4225';ctx.fillRect(0,0,320,80);
    ctx.fillStyle='#fae9b9';ctx.fillRect(6,6,308,68);
    ctx.fillStyle='#244231';ctx.font='bold 36px Segoe UI, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
    ctx.fillText(label,160,37,290);
+   }
    const map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace;
-   marker=new Sprite(new SpriteMaterial({map,depthWrite:false}));
+   marker=new Sprite(new SpriteMaterial({map,depthWrite:false,depthTest:!pin,toneMapped:false}));
    marker.userData.text=label;
+   if(pin){marker.center.set(.5,0);marker.renderOrder=12;}
    this.signs.add(marker);this.markers.set(key,marker);
   }
-  marker.userData.entityId=entity;marker.position.set(point.x,y,point.z);marker.scale.set(size*4,size,1);
+  marker.userData.entityId=entity;marker.position.set(point.x,y,point.z);marker.scale.set(key.startsWith('plot.')?size:size*4,size,1);
  }
  /** @param {string} key @param {Sprite} marker */
  drop(key,marker){
   marker.material.map?.dispose();marker.material.dispose();marker.removeFromParent();this.markers.delete(key);
+ }
+ /** @param {number[]} ids @param {Farm} s */
+ pinBeds(ids,s){
+  const wanted=new Set(ids.map(id=>'plot.'+id));
+  for(const key of this.pinned)if(!wanted.has(key)){
+   const sprite=this.markers.get(key);if(sprite)this.drop(key,sprite);
+  }
+  this.pinned=wanted;
+  for(const id of ids){
+   const p=this.world.items.get('bed.'+id),crop=s.plots.find(b=>b.id===id)?.crop;
+   if(!p)continue;
+   const h=crop?crop.type==='corn'?1.64:crop.type==='tomato'?1.14:.54:.21;
+   this.sign('plot.'+id,p.id,String(id+1),p,h,ids.length<=3?.59:.46);
+  }
  }
  /** @param {Farm} s @param {Place[]} items */
  sync(s,items){
@@ -103,7 +130,10 @@ export class VillageScene{
   if(market){
    const event=calendar(s.tick);
    const orders=s.orders.filter(o=>!o.completed).length;
-   this.sign('orders',market.id,(event.fair?event.fair.icon+' ':'')+'☰ '+orders+'   ◉ '+s.coins,worldPoint(market,-2.52,2.7),1.63,.535);
+   const lot=s.inventory.find(it=>it.quality>0&&it.value3000>0);
+   const price=lot?quoteLot(s,lot.id)?.price:COZY_GOODS.lettuce.price;
+   const label=lot?'▣':'🥬';
+   this.sign('orders',market.id,(event.fair?event.fair.icon+' ':'')+'☰ '+orders+'   '+label+' ◉ '+price,worldPoint(market,-2.52,2.7),1.63,.57);
   }
   for(const t of s.village?.sites??[]){
    const group=this.world.entities.get(t.id),item=items.find(p=>p.id===t.id);
@@ -112,7 +142,7 @@ export class VillageScene{
    if(t.kind==='sign')this.sign(t.id,t.id,t.label||'MyFarmTwin',worldPoint(item,0,.09),1.31,.37);
    if(['hive','ducks','aqua','hydro','greenhouse'].includes(t.kind)){
     /** @type {any[]} */const parts=[];
-    group.traverse((/** @type {any} */node)=>{if(/^(bee_|duck_|flow$|tilapia$)/.test(node.name))parts.push(node);});
+    group.traverse((/** @type {any} */node)=>{if(/^(?:(?:bee|duck)_\d+|flow|tilapia)(?:_\d+)?$/.test(node.name))parts.push(node);});
     this.active.set(t.id,{site:t,parts});
    }
    if(t.kind==='gazebo'&&t.active)this.tours.push({id:t.id,n:t.feed,path:guestRoute(s,t.id),age:s.tick-t.work});
@@ -126,7 +156,7 @@ export class VillageScene{
    this.locals.push({who,...p});
    this.sign('npc.'+who,'person.'+who,neighbors[who].name,p,2.22,.35);
   }
-  for(const [key,sprite] of this.markers)if(!this.visited.has(key))this.drop(key,sprite);
+  for(const [key,sprite] of this.markers)if(!this.visited.has(key)&&!this.pinned.has(key))this.drop(key,sprite);
  }
  /** @param {Point} p @param {string} who @param {number} phase @param {boolean} moving */
  resident(p,who,phase,moving){
@@ -153,7 +183,7 @@ export class VillageScene{
   this.signs.visible=!this.world.interiorId&&!this.world.photographing;
   for(const [key,entry] of this.markers){
    const d=entry.position.distanceTo(this.world.camera.position);
-   entry.visible=d<(key.startsWith('npc')?14:28);
+   entry.visible=!this.world.placing&&d<(key.startsWith('npc')?14:28);
   }
   for(const local of this.locals)this.resident(local,local.who,t,false);
   for(const tour of this.tours){
@@ -176,7 +206,7 @@ export class VillageScene{
     }else if(part.name.startsWith('bee_')){
      part.visible=site.on&&site.water>0;
      part.position.set(.61*Math.cos(t*3.6+index),.84+.43*Math.cos(t*1.1+index),.56+.23*Math.sin(t*4+index));
-    }else if(part.name==='tilapia'){
+    }else if(/^tilapia(?:_\d+)?$/.test(part.name)){
      part.position.set(1+.3*Math.cos(t),.24+.2*site.water/waterLimit(site),.18+.31*Math.sin(t));
      part.rotation.y=-t-Math.PI/2;
     }else if(part.visible){

@@ -1,4 +1,8 @@
 import {createState} from './engine.js';
+import {growCrop,cropReady,irrigate} from './cozy-garden.js';
+import {extraGoods} from './cozy-products.js';
+import {isVillageKind} from './cozy-catalog.js';
+import {placeSite,villageCommand,validateVillage,giftAvailable,grantBadges,develop,friend} from './cozy-village.js';
 import {COW_ORDERS,COW_PRICES} from './cow-config.js';
 import {CROPS as LEGACY_CROPS} from './config.js';
 import {EGG_PRICES} from './chicken-config.js';
@@ -19,10 +23,26 @@ export {COZY_BUILD_CATALOG,COZY_FACILITY_KINDS,COZY_LAND_BOUNDS,placementIssue};
 /** @typedef {{id:string,needs:Record<string,number>,bonus:number,completed:boolean}} Order */
 /** @typedef {{level:number,salesCoins:number}} HouseProgress */
 /** @typedef {{id:number,meal:string,marketId:string,orderedTick:number,deliveredTick:number|null,pickup?:'requested'|'carrying'}} FoodOrder */
-/** @typedef {{format:string,version:number,revision:number,tick:number,seed:number,rng:number,weather:string,coins:number,water:number,careCredits:number,seeds:Record<string,number>,plots:import('./engine.js').Plot[],inventory:ProduceLot[],ledger:import('./engine.js').LedgerEntry[],stats:{planted:number,watered:number,harvested:number,sold:number,orders:number,income:number,expense:number},progression:{xp:number,level:number,achievements:string[],completedOrders:string[],startedKinds:string[],credit3000:number,debtCoins:number},orders:Order[],land:{level:number},layout:{items:Placement[],nextId:number},facilities:Facility[],nextLot:number,provenance:{native:string|null,layout:string|null},house?:HouseProgress,foodOrder?:FoodOrder}} CozyState */
+/** @typedef {{format:string,version:number,irrigation:{prepare:boolean,reserve:number},revision:number,tick:number,seed:number,rng:number,weather:string,coins:number,water:number,careCredits:number,seeds:Record<string,number>,plots:import('./engine.js').Plot[],inventory:ProduceLot[],ledger:import('./engine.js').LedgerEntry[],stats:{planted:number,watered:number,harvested:number,sold:number,orders:number,income:number,expense:number},progression:{xp:number,level:number,achievements:string[],completedOrders:string[],startedKinds:string[],credit3000:number,debtCoins:number},orders:Order[],land:{level:number},layout:{items:Placement[],nextId:number},facilities:Facility[],nextLot:number,provenance:{native:string|null,layout:string|null},house?:HouseProgress,village?:import('./cozy-village.js').Village,foodOrder?:FoodOrder}} CozyState */
 /** @typedef {{state:CozyState,ok:boolean,error:string,events:any[],id?:string}} DispatchResult */
 
-export const COZY_VERSION=2;
+export const COZY_VERSION=3;
+const defaultIrrigation = () => ({prepare:false,reserve:0});
+
+/** Read V2 without changing the original object, its RNG or its revision.
+ * A migration preview becomes durable only on the next successful command.
+ * @param {any} value @returns {CozyState}
+ */
+export function readCozyState(value){
+ if(plain(value)&&value.format==='MyFarmTwinCozy'&&value.version===2){
+  if(Object.hasOwn(value,'irrigation')||Object.hasOwn(value,'village'))throw Error('saveImportInvalid');
+  const migrated=validateCozyState({...value,version:COZY_VERSION,irrigation:defaultIrrigation()});
+  if(migrated.inventory.some(l=>Object.hasOwn(extraGoods,l.type))||
+   migrated.orders.some(o=>Object.keys(o.needs).some(k=>Object.hasOwn(extraGoods,k))))throw Error('saveImportInvalid');
+  return migrated;
+ }
+ return validateCozyState(value);
+}
 export const COZY_MORNING_HOUR=6;
 export const COZY_REALTIME_HOUR_MS=12_000;
 /** @type {Readonly<Record<string,{label:readonly [string,string],price:number}>>} */
@@ -36,7 +56,7 @@ export function sameFoodOrder(a,b){return !!a&&!!b&&a.id===b.id&&a.meal===b.meal
 /** @type {Readonly<Record<string,{hours:number,seedPrice:number,yield:number,price:number,stages:number}>>} */
 export const COZY_CROPS=Object.freeze({lettuce:{hours:18,seedPrice:4,yield:3,price:8,stages:4},tomato:{hours:30,seedPrice:8,yield:5,price:10,stages:4},corn:{hours:42,seedPrice:10,yield:4,price:14,stages:5}});
 /** @type {Readonly<Record<string,{price:number,scale:number,unit:string}>>} */
-export const COZY_GOODS=Object.freeze({lettuce:{price:8,scale:1,unit:'buah'},tomato:{price:10,scale:1,unit:'buah'},corn:{price:14,scale:1,unit:'buah'},egg:{price:7,scale:1,unit:'butir'},milk:{price:7,scale:1000,unit:'L'},fish:{price:36,scale:1000,unit:'kg'}});
+export const COZY_GOODS=Object.freeze({...extraGoods,lettuce:{price:8,scale:1,unit:'buah'},tomato:{price:10,scale:1,unit:'buah'},corn:{price:14,scale:1,unit:'buah'},egg:{price:7,scale:1,unit:'butir'},milk:{price:7,scale:1000,unit:'L'},fish:{price:36,scale:1000,unit:'kg'}});
 const CROP_IDS=Object.keys(COZY_CROPS), GOODS=Object.keys(COZY_GOODS),MAX_NUMBER=1e12,MAX_ITEMS=10000,ANIMAL_KINDS=/** @type {Record<string,string>} */({barn:'cow',coop:'chicken',goatShelter:'goat',pond:'fish'});
 /** @type {Record<string,{feed:number,price:number,demand:number,water:number,capacity:number}>} */
 const STOCK={barn:{feed:20000,price:12,demand:300,water:1500,capacity:3},coop:{feed:2000,price:5,demand:4,water:12,capacity:6},goatShelter:{feed:10000,price:10,demand:35,water:150,capacity:5},pond:{feed:2000,price:8,demand:1,water:0,capacity:60}};
@@ -114,7 +134,7 @@ function animal(id,species,{growth=1,condition=1,ready=0,count=1,massG=0,lactati
 /** @param {Facility} f */
 export function facilityCapacity(f){const base=STOCK[f.kind];return {animals:base?base.capacity+f.level*(f.kind==='pond'?20:f.kind==='barn'?1:2):0,feedG:base?base.feed*(1+f.level):0,waterMl:f.kind==='barn'?150000*(1+f.level):f.kind==='goatShelter'?30000*(1+f.level):f.kind==='coop'?12000*(1+f.level):600000,autoAvailable:f.level>=1};}
 /** @param {CozyState} s @param {string} kind */
-export function buildPrice(s,kind){const def=COZY_BUILD_CATALOG[kind];if(!def)return Infinity;return def.starter&&!s.progression.startedKinds.includes(kind)?0:def.price;}
+export function buildPrice(s,kind){if(isVillageKind(kind)&&giftAvailable(s,kind))return 0;const def=COZY_BUILD_CATALOG[kind];if(!def)return Infinity;return def.starter&&!s.progression.startedKinds.includes(kind)?0:def.price;}
 /** @param {CozyState} s @param {string} id */
 export function quoteLot(s,id){const l=s.inventory.find(l=>l.id===id);return l?{revision:s.revision,price:l.quality<=0?0:Math.floor((l.value3000+s.progression.credit3000%3000)/3000)}:null;}
 /** @param {CozyState} s @param {string} facility @param {string} id */
@@ -127,7 +147,7 @@ function defaultOrders(){return [{id:'cozy.vegetables',needs:{lettuce:3},bonus:1
 export function createCozyState(){
  const n=createState();
  /** @type {CozyState} */
- const s={format:'MyFarmTwinCozy',version:COZY_VERSION,revision:0,tick:COZY_MORNING_HOUR,seed:n.seed,rng:n.rng,weather:'sunny',coins:n.coins,water:n.water,careCredits:n.careCredits,seeds:clone(n.seeds),plots:clone(n.plots),inventory:[],ledger:[],stats:{planted:0,watered:0,harvested:0,sold:0,orders:0,income:0,expense:0},progression:{xp:0,level:1,achievements:[],completedOrders:[],startedKinds:[],credit3000:0,debtCoins:0},orders:defaultOrders(),land:{level:0},layout:{items:[],nextId:1},facilities:[],nextLot:1,provenance:{native:null,layout:null}};
+ const s={format:'MyFarmTwinCozy',version:COZY_VERSION,irrigation:defaultIrrigation(),revision:0,tick:COZY_MORNING_HOUR,seed:n.seed,rng:n.rng,weather:'sunny',coins:n.coins,water:n.water,careCredits:n.careCredits,seeds:clone(n.seeds),plots:clone(n.plots),inventory:[],ledger:[],stats:{planted:0,watered:0,harvested:0,sold:0,orders:0,income:0,expense:0},progression:{xp:0,level:1,achievements:[],completedOrders:[],startedKinds:[],credit3000:0,debtCoins:0},orders:defaultOrders(),land:{level:0},layout:{items:[],nextId:1},facilities:[],nextLot:1,provenance:{native:null,layout:null}};
  for(let i=0;i<24;i++)s.layout.items.push({id:'bed.'+i,kind:'bed',x:-15+(i%6)*2,z:-7.5+Math.floor(i/6)*2.4,rotation:0});
  s.layout.items.push({id:'market',kind:'market',x:-4,z:14,rotation:0});s.facilities.push(makeFacility('market','market'));return s;
 }
@@ -172,6 +192,7 @@ function build(s,kind,transform){
  const error=placementIssue(s,p);
  if(error)throw Error(error);
  const price=buildPrice(s,kind);
+ if(isVillageKind(kind))placeSite(s,id,kind);
  if(price){
   const progress=trans(s,'build_'+kind,-price);
   if(house)progress.level=1;
@@ -197,33 +218,144 @@ function fillFeed(f){const amount=Math.min(f.feedStockG,Math.max(0,facilityCapac
 /** @param {CozyState} s @param {Facility} f */
 function fillWater(s,f){if(f.kind==='pond'){const desired=200000,fromStock=Math.min(f.waterStockMl,desired),fromShared=Math.min(Math.floor(s.water*1000),desired-fromStock);if(fromStock+fromShared<=0)throw Error('noWater');f.waterStockMl-=fromStock;s.water-=fromShared/1000;f.cleanliness=Math.min(100,f.cleanliness+20*(fromStock+fromShared)/desired);return;}const desired=Math.max(0,facilityCapacity(f).waterMl-f.waterMl);if(desired<=0)throw Error('waterFull');const fromStock=Math.min(f.waterStockMl,desired);const fromShared=Math.min(Math.floor(s.water*1000),desired-fromStock);if(fromStock+fromShared<=0)throw Error('noWater');f.waterStockMl-=fromStock;s.water-=fromShared/1000;f.waterMl+=fromStock+fromShared;}
 /** @param {CozyState} s @param {import("./engine.js").Plot} p */
-function waterPlot(s,p){if(p.soilWaterMm>=45)throw Error('alreadyWet');const amount=Math.min(30,50-p.soilWaterMm);if(s.water<amount)throw Error('noWater');s.water-=amount;p.soilWaterMm+=amount;p.waterAppliedMm+=amount;p.lastWaterTick=s.tick;s.stats.watered++;}
+function waterPlot(s,p){if(p.soilWaterMm>=45)throw Error('alreadyWet');const amount=Math.min(30,50-p.soilWaterMm);if(s.water<amount)throw Error('noWater');if(s.water-amount<s.irrigation.reserve)throw Error('waterReserved');s.water-=amount;p.soilWaterMm+=amount;p.waterAppliedMm+=amount;p.lastWaterTick=s.tick;s.stats.watered++;}
 /** @param {CozyState} s @param {import("./engine.js").Plot} p */
-function harvestPlot(s,p){if(!p.crop||p.crop.progress<1)throw Error('notReady');const c=p.crop,y=Math.max(1,Math.floor(COZY_CROPS[c.type].yield*c.quality));inventoryLot(s,c.type,y,c.quality,'bed.'+p.id);p.crop=null;s.stats.harvested+=y;xp(s,5);}
+function harvestPlot(s,p){if(!p.crop||!cropReady(p.crop))throw Error('notReady');const c=p.crop,y=Math.max(1,Math.floor(COZY_CROPS[c.type].yield*c.quality));inventoryLot(s,c.type,y,c.quality,'bed.'+p.id);p.crop=null;if(s.village)s.village.prepared=s.village.prepared.filter(id=>id!==p.id);s.stats.harvested+=y;xp(s,5);}
 /** @param {CozyState} s */
 function hour(s){
- for(const p of s.plots){const crop=p.crop;if(s.weather==='rainy')p.soilWaterMm=Math.min(50,p.soilWaterMm+1.5);p.soilWaterMm=Math.max(0,p.soilWaterMm-(crop?.6:.15));if(crop){const factor=p.soilWaterMm>=8?1:.25;crop.progress=Math.min(1,crop.progress+factor/COZY_CROPS[crop.type].hours);crop.stage=Math.min(COZY_CROPS[crop.type].stages-1,Math.floor(crop.progress*(COZY_CROPS[crop.type].stages-1)+1e-8));crop.quality=clamp(crop.quality+(factor===1?.001:-.001),.6,1);}}
- const pump=s.facilities.find(f=>f.kind==='pump'&&f.enabled);if(pump){for(const p of s.plots){if(p.soilWaterMm<20&&s.water>=1){p.soilWaterMm++;s.water--;}}}
+ for(const p of s.plots){const crop=p.crop;if(s.weather==='rainy')p.soilWaterMm=Math.min(50,p.soilWaterMm+1.5);p.soilWaterMm=Math.max(0,p.soilWaterMm-(crop?.6:.15));if(crop){const factor=p.soilWaterMm>=8?1:.25;growCrop(crop,COZY_CROPS[crop.type],factor*(s.village?.prepared.includes(p.id)?1.10:1));crop.quality=clamp(crop.quality+(factor===1?.001:-.001),.6,1);}}
+ const pumpLitres=develop(s,()=>irrigate(s,s.irrigation));
  for(const f of s.facilities){const cfg=STOCK[f.kind];if(!cfg)continue;if(!f.animals.length){f.forageG=Math.min(9000*f.foragePlots,f.forageG+25*f.foragePlots);continue;}if(f.auto&&f.level>=1){if(f.feedG<cfg.feed*.2&&f.feedStockG>0)fillFeed(f);if(f.kind!=='pond'&&f.waterMl<facilityCapacity(f).waterMl*.2&&(f.waterStockMl>0||Math.floor(s.water*1000)>0))fillWater(s,f);}
  const count=f.animals.reduce((n,a)=>n+a.count,0),totalFeedNeed=cfg.demand*count,browse=Math.min(f.forageG,totalFeedNeed),feedNeed=totalFeedNeed-browse,waterNeed=cfg.water*count,feed=Math.min(f.feedG,feedNeed),water=Math.min(f.waterMl,waterNeed);f.forageG=Math.min(9000*f.foragePlots,f.forageG-browse+25*f.foragePlots);f.feedG-=feed;f.waterMl-=water;f.cleanliness=Math.max(35,f.cleanliness-(f.kind==='pond'?.15:.2)*count);const fed=feedNeed===0||feed>=feedNeed,watered=waterNeed===0||water>=waterNeed,healthy=fed&&watered&&f.cleanliness>=45;
  for(const a of f.animals){a.condition=clamp(a.condition+(healthy?.006:-.003),.5,1);const factor=(healthy?1:.2)*(.7+.3*a.condition);if(a.species==='cow'&&a.lactating)a.ready=Math.min(12000,a.ready+Math.floor(500*factor));if(a.species==='goat')a.growth=Math.min(1,a.growth+factor/48);if(a.species==='fish'){const air=f.enabled?1:.4;if(a.massG<500)a.massG=Math.min(500,a.massG+Math.max(1,Math.floor(10*factor*air)));a.growth=Math.max(a.growth,Math.min(1,a.massG/500));}}
  if(f.kind==='coop'){f.productionHours+=healthy?1:.2;while(f.productionHours>=8){f.productionHours-=8;f.pending+=count;}}}
  s.tick++;if(s.tick%24===0){s.rng=(Math.imul(1664525,s.rng)+1013904223)>>>0;s.weather=['sunny','cloudy','rainy','hot'][(s.rng>>>16)%4];}
+ return pumpLitres;
 }
 /** @type {Record<string,string[]>} */
-const COMMAND_FIELDS={advance:['hours'],plant:['plot','crop'],water:['plot'],waterAll:[],harvest:['plot'],harvestAll:[],buySeed:['crop','quantity'],refill:['litres'],recovery:[],start:['kind'],build:['kind','transform'],move:['id','transform'],feed:['facility'],waterFacility:['facility'],clean:['facility'],buyFeed:['facility'],collect:['facility'],buyAnimal:['facility'],sellAnimal:['facility','animal','quote'],upgrade:['facility'],upgradeHouse:['level'],orderFood:['meal'],arriveFood:['order'],collectFood:['order','market'],carryFood:['order'],finishFood:['order'],toggleAuto:['facility'],togglePump:['facility'],toggleAerator:['facility'],sell:['lot','quote'],discard:['lot'],sellAll:[],order:['order'],refreshOrders:[],repayDebt:[],expand:[]};
+/** @param {CozyState} s @param {import('./engine.js').Plot} p @param {string} crop */
+function seedPlot(s,p,crop){
+ if(p.crop)throw Error('occupied');
+ if(!CROP_IDS.includes(crop))throw Error('invalidCrop');
+ if(s.seeds[crop]<=0)throw Error('noSeeds');
+ s.seeds[crop]--;p.crop={type:/** @type {'lettuce'|'tomato'|'corn'} */(crop),progress:0,quality:1,stage:0,plantedTick:s.tick};s.stats.planted++;
+}
+/** The preview and commit walk exactly the selected IDs. No implicit substitution.
+ * @param {CozyState} s @param {string} task @param {number[]} plots @param {string} crop */
+function applyBeds(s,task,plots,crop){
+ if(!['plant','water','harvest'].includes(task)||!Array.isArray(plots)||!plots.length||plots.length>64||
+  new Set(plots).size!==plots.length||!CROP_IDS.includes(crop))throw Error('invalidPlot');
+ const before={seeds:s.seeds[crop],water:s.water,harvest:s.stats.harvested};
+ /** @type {number[]} */const applied=[];
+ /** @type {{plot:number,error:string}[]} */const rejected=[];
+ for(const id of plots){
+  const bed=s.plots.find(p=>p.id===id);
+  if(!bed)throw Error('invalidPlot');
+  try{
+   if(task==='plant')seedPlot(s,bed,crop);
+   if(task==='water'){
+    if(!bed.crop||cropReady(bed.crop))throw Error('noWaterNeeded');
+    if(bed.soilWaterMm>=35)throw Error('alreadyWet');
+    waterPlot(s,bed);
+   }
+   if(task==='harvest')harvestPlot(s,bed);
+   applied.push(id);
+  }catch(e){
+   if(!(e instanceof Error)||!['occupied','noWater','noWaterNeeded','noSeeds','waterReserved','alreadyWet','notReady'].includes(e.message))throw e;
+   rejected.push({plot:id,error:e.message});
+  }
+ }
+ return {applied,rejected,water:before.water-s.water,seeds:before.seeds-s.seeds[crop],harvest:s.stats.harvested-before.harvest,waterLeft:s.water,seedLeft:s.seeds[crop]};
+}
+/** @param {CozyState} input @param {string} task @param {number[]} plots @param {string} [crop] */
+export function quoteBeds(input,task,plots,crop='lettuce'){
+ return applyBeds(clone(input),task,plots,crop);
+}
+/** @param {CozyState} s */
+function urgentNeed(s){
+ if(s.plots.some(p=>p.crop&&!cropReady(p.crop)&&p.soilWaterMm<8))return 'soil';
+ for(const f of s.facilities){
+  const cfg=STOCK[f.kind],n=f.animals.reduce((a,b)=>a+b.count,0);
+  if(!cfg||!n)continue;
+  if(f.waterMl<cfg.water*n)return 'water';
+  if(f.feedG+f.forageG<cfg.demand*n)return 'feed';
+  if(f.cleanliness<45)return 'clean';
+  if(f.kind==='pond'&&!f.enabled)return 'air';
+ }
+ return '';
+}
+/** @param {CozyState} input @param {number} [limit] */
+export function nextHarvest(input,limit=72){
+ const s=clone(input);
+ const cap=integer(limit,1,168);
+ for(let hours=0;hours<=cap;hours++){
+  const ready=s.plots.filter(p=>cropReady(p.crop)).map(p=>p.id);
+  const need=urgentNeed(s);
+  const reason=need||(ready.length?'harvest':!s.plots.some(p=>p.crop)?'empty':hours===cap?'limit':'');
+  if(reason)return {hours,tick:s.tick,reason,ready,water:s.water,expected:input.revision};
+  hour(s);
+ }
+ throw Error('invalidCommand');
+}
+/** @param {CozyState} state @param {string} good */
+export function basketQuote(state,good){
+ const lots=state.inventory.filter(l=>l.type===good&&l.quality>0);
+ let amount=0,value=state.progression.credit3000%3000;
+ for(const lot of lots){amount+=lot.quantity;value+=lot.value3000;}
+ return {amount,price:Math.floor(value/3000),expected:state.revision};
+}
+/** @type {Record<string,string[]>} */
+const COMMAND_FIELDS={village:['action','id','choice','quantity','expected'],batch:['task','plots','crop','expected'],jump:['hours','expected'],basket:['good','expected'],irrigation:['prepare','reserve'],advance:['hours'],plant:['plot','crop'],water:['plot'],waterAll:[],harvest:['plot'],harvestAll:[],buySeed:['crop','quantity'],refill:['litres'],recovery:[],start:['kind'],build:['kind','transform'],move:['id','transform'],feed:['facility'],waterFacility:['facility'],clean:['facility'],buyFeed:['facility'],collect:['facility'],buyAnimal:['facility'],sellAnimal:['facility','animal','quote'],upgrade:['facility'],upgradeHouse:['level'],orderFood:['meal'],arriveFood:['order'],collectFood:['order','market'],carryFood:['order'],finishFood:['order'],toggleAuto:['facility'],togglePump:['facility'],toggleAerator:['facility'],sell:['lot','quote'],discard:['lot'],sellAll:[],order:['order','expected'],refreshOrders:[],repayDebt:[],expand:[]};
+/** Use actual hourly rules, including weather and automatic care, without consuming RNG.
+ * @param {CozyState} input @param {number} hours */
+export function forecastIrrigation(input,hours=1){
+ integer(hours,1,168);
+ const s=clone(input);
+ let used=0;
+ for(let i=0;i<hours;i++)used+=hour(s);
+ return {used,remaining:s.water};
+}
 /** Every rejected operation returns the exact original state, with no side effects. */
 /** @param {CozyState} input @param {Record<string,any>} command @returns {DispatchResult} */
 export function dispatchCozy(input,command){
  if(!plain(command)||typeof command.type!=='string'||command.revision!==undefined&&command.revision!==input.revision)return fail(input,'staleCommand');
- const fields=COMMAND_FIELDS[command.type];if(!fields)return fail(input,'unknownCommand');if(Object.keys(command).some(k=>!['type','revision',...fields].includes(k)))return fail(input,'invalidCommand');if(command.transform&&(!plain(command.transform)||Object.keys(command.transform).some(k=>!['x','z','rotation'].includes(k))||!['x','z','rotation'].every(k=>typeof command.transform[k]==='number'&&Number.isFinite(command.transform[k]))))return fail(input,'layoutInvalid');if(command.quote&&(!plain(command.quote)||Object.keys(command.quote).length!==2||!Number.isSafeInteger(command.quote.revision)||!Number.isSafeInteger(command.quote.price)))return fail(input,'quoteExpired');
+ const fields=Object.hasOwn(COMMAND_FIELDS,command.type)?COMMAND_FIELDS[command.type]:null;if(!fields)return fail(input,'unknownCommand');if(Object.keys(command).some(k=>!['type','revision',...fields].includes(k)))return fail(input,'invalidCommand');if(command.transform&&(!plain(command.transform)||Object.keys(command.transform).some(k=>!['x','z','rotation'].includes(k))||!['x','z','rotation'].every(k=>typeof command.transform[k]==='number'&&Number.isFinite(command.transform[k]))))return fail(input,'layoutInvalid');if(command.quote&&(!plain(command.quote)||Object.keys(command.quote).length!==2||!Number.isSafeInteger(command.quote.revision)||!Number.isSafeInteger(command.quote.price)))return fail(input,'quoteExpired');
  const s=clone(input),events=[];try{let id;switch(command.type){
+ case 'village':{villageCommand(s,command,{trans,pay:receiveValue,lot:inventoryLot,xp});break;}
+ case 'irrigation':{
+  if(typeof command.prepare!=='boolean'||!Number.isSafeInteger(command.reserve)||command.reserve<0||command.reserve>1000)throw Error('invalidCommand');
+  if(!s.facilities.some(f=>f.kind==='pump'))throw Error('facilityMissing');
+  s.irrigation={prepare:command.prepare,reserve:command.reserve};
+  break;
+ }
  case 'advance':{integer(command.hours,1,168);for(let i=0;i<command.hours;i++)hour(s);events.push({type:'timeAdvanced',amount:command.hours});break;}
- case 'plant':{const p=s.plots.find(p=>p.id===command.plot),crop=command.crop;if(!p)throw Error('invalidPlot');if(p.crop)throw Error('occupied');if(!CROP_IDS.includes(crop))throw Error('invalidCrop');if(s.seeds[crop]<=0)throw Error('noSeeds');s.seeds[crop]--;p.crop={type:crop,progress:0,quality:1,stage:0,plantedTick:s.tick};s.stats.planted++;break;}
+ case 'plant':{
+  const p=s.plots.find(p=>p.id===command.plot);if(!p)throw Error('invalidPlot');
+  seedPlot(s,p,command.crop);break;
+ }
+ case 'batch':{
+  if(command.expected!==s.revision)throw Error('staleCommand');
+  const result=applyBeds(s,command.task,command.plots,command.crop);
+  if(!result.applied.length)throw Error(result.rejected[0]?.error||'invalidPlot');
+  events.push({type:'batchResult',...result});break;
+ }
+ case 'jump':{
+  if(command.expected!==s.revision||nextHarvest(s).hours!==command.hours||!command.hours)throw Error('staleCommand');
+  for(let i=0;i<command.hours;i++)hour(s);
+  events.push({type:'timeAdvanced',amount:command.hours});break;
+ }
+ case 'basket':{
+  if(command.expected!==s.revision||!GOODS.includes(command.good))throw Error('staleCommand');
+  const lots=s.inventory.filter(l=>l.type===command.good&&l.quality>0);
+  if(!lots.length)throw Error('noProduce');
+  let value=0;for(const l of lots){value+=l.value3000;s.stats.sold+=l.quantity/COZY_GOODS[l.type].scale;}
+  receiveValue(s,'produce_sale',value);
+  s.inventory=s.inventory.filter(l=>l.type!==command.good||l.quality<=0);xp(s,8);break;
+ }
  case 'water':{const p=s.plots.find(p=>p.id===command.plot);if(!p)throw Error('invalidPlot');waterPlot(s,p);break;}
- case 'waterAll':{let n=0;for(const p of s.plots)if(p.crop&&p.soilWaterMm<35&&s.water>=Math.min(30,50-p.soilWaterMm)){waterPlot(s,p);n++;}if(!n)throw Error('noWaterNeeded');break;}
+ case 'waterAll':{let n=0;for(const p of s.plots)if(p.crop&&p.soilWaterMm<35&&s.water-s.irrigation.reserve>=Math.min(30,50-p.soilWaterMm)){waterPlot(s,p);n++;}if(!n)throw Error('noWaterNeeded');break;}
  case 'harvest':{const p=s.plots.find(p=>p.id===command.plot);if(!p)throw Error('invalidPlot');harvestPlot(s,p);break;}
- case 'harvestAll':{const ready=s.plots.filter(p=>p.crop!==null&&p.crop.progress>=1);if(!ready.length)throw Error('notReady');for(const p of ready)harvestPlot(s,p);break;}
+ case 'harvestAll':{const ready=s.plots.filter(p=>cropReady(p.crop));if(!ready.length)throw Error('notReady');for(const p of ready)harvestPlot(s,p);break;}
  case 'buySeed':{const c=command.crop,n=command.quantity??1;if(!CROP_IDS.includes(c))throw Error('invalidCrop');integer(n,1,99);if(s.seeds[c]+n>9999)throw Error('seedCapacity');trans(s,'seed_purchase',-COZY_CROPS[c].seedPrice*n);s.seeds[c]+=n;break;}
  case 'refill':{const litres=command.litres??120;integer(litres,1,1000);if(s.water+litres>10000)throw Error('waterFull');trans(s,'water_purchase',-Math.ceil(litres/20));s.water+=litres;break;}
  case 'recovery':{if(s.coins>=4||CROP_IDS.some(c=>s.seeds[c]>0)||s.inventory.length||s.plots.some(p=>p.crop))throw Error('recoveryUnavailable');s.seeds.lettuce=1;s.water=Math.max(60,s.water);break;}
@@ -291,22 +423,25 @@ export function dispatchCozy(input,command){
  case 'sell':{const l=s.inventory.find(l=>l.id===command.lot),q=quoteLot(s,command.lot);if(!l||!q)throw Error('noProduce');if(l.value3000<=0)throw Error('spoiledProduce');if(command.quote&&(command.quote.revision!==s.revision||command.quote.price!==q.price))throw Error('quoteExpired');receiveValue(s,'produce_sale',l.value3000);s.inventory=s.inventory.filter(v=>v.id!==l.id);s.stats.sold+=l.quantity/COZY_GOODS[l.type].scale;xp(s,4);break;}
  case 'discard':{if(!s.inventory.some(l=>l.id===command.lot))throw Error('noProduce');s.inventory=s.inventory.filter(l=>l.id!==command.lot);break;}
  case 'sellAll':{const ready=s.inventory.filter(l=>l.quality>0);if(!ready.length)throw Error('noProduce');let value=0;for(const l of ready){value+=l.value3000;s.stats.sold+=l.quantity/COZY_GOODS[l.type].scale;}receiveValue(s,'produce_sale',value);s.inventory=s.inventory.filter(l=>l.quality<=0);xp(s,8);break;}
- case 'order':{const o=s.orders.find(o=>o.id===command.order);if(!o)throw Error('invalidOrder');if(o.completed)throw Error('orderDone');for(const [type,n]of Object.entries(o.needs))if(s.inventory.filter(l=>l.type===type&&l.quality>0).reduce((n,l)=>n+l.quantity,0)<n)throw Error('orderMissing');let value=o.bonus*3000;for(const [type,n]of Object.entries(o.needs)){let left=n;for(const l of s.inventory.filter(l=>l.type===type&&l.quality>0)){const take=Math.min(left,l.quantity);const part=take===l.quantity?l.value3000:Math.floor(l.value3000*take/l.quantity);value+=part;l.value3000-=part;l.quantity-=take;left-=take;s.stats.sold+=take/COZY_GOODS[type].scale;}}s.inventory=s.inventory.filter(l=>l.quantity>0);receiveValue(s,'order_revenue',value);o.completed=true;s.progression.completedOrders.push(o.id);s.stats.orders++;xp(s,30);break;}
+ case 'order':{if(command.expected!==undefined&&command.expected!==s.revision)throw Error('staleCommand');const o=s.orders.find(o=>o.id===command.order);if(!o)throw Error('invalidOrder');if(o.completed)throw Error('orderDone');for(const [type,n]of Object.entries(o.needs))if(s.inventory.filter(l=>l.type===type&&l.quality>0).reduce((n,l)=>n+l.quantity,0)<n)throw Error('orderMissing');let value=o.bonus*3000;for(const [type,n]of Object.entries(o.needs)){let left=n;for(const l of s.inventory.filter(l=>l.type===type&&l.quality>0)){const take=Math.min(left,l.quantity);const part=take===l.quantity?l.value3000:Math.floor(l.value3000*take/l.quantity);value+=part;l.value3000-=part;l.quantity-=take;left-=take;s.stats.sold+=take/COZY_GOODS[type].scale;}}s.inventory=s.inventory.filter(l=>l.quantity>0);receiveValue(s,'order_revenue',value);o.completed=true;if(o.id.startsWith('cozy.vegetables')||o.id.startsWith('cozy.breakfast'))friend(s,'sari');s.progression.completedOrders.push(o.id);s.stats.orders++;xp(s,30);break;}
  case 'repayDebt':{if(s.progression.debtCoins<=0)throw Error('noDebt');const amount=Math.min(s.coins,s.progression.debtCoins);if(amount<=0)throw Error('noCoins');trans(s,'legacy_advance_repayment',-amount);s.progression.debtCoins-=amount;break;}
  case 'refreshOrders':{if(s.orders.some(o=>!o.completed))throw Error('ordersRemaining');s.orders=defaultOrders().map(o=>({...o,id:o.id+'.'+s.revision}));break;}
  case 'expand':{if(s.land.level>=COZY_LAND_BOUNDS.length-1)throw Error('farmFull');trans(s,'land_expansion',-(s.land.level+1)*180);s.land.level++;xp(s,25);break;}
  default:throw Error('unknownCommand');}
- s.revision++;events.push({type:command.type,...(id?{id}:{})});validateCozyState(s);return {state:s,ok:true,error:'',events,...(id?{id}:{})};
+ grantBadges(s);s.revision++;events.push({type:command.type,...(id?{id}:{})});validateCozyState(s);return {state:s,ok:true,error:'',events,...(id?{id}:{})};
  }catch(error){return fail(input,error instanceof Error?error.message:'invalidCommand');}
 }
 /** Strict bounded JSON boundary, including identity, holdings and placement referential integrity. */
 /** @param {any} v @returns {CozyState} */
 export function validateCozyState(v){
  if(plain(v)&&v.format==='MyFarmTwinCozy'&&typeof v.version==='number'&&v.version>COZY_VERSION)throw Error('saveNewer');
- const keys=['format','version','revision','tick','seed','rng','weather','coins','water','careCredits','seeds','plots','inventory','ledger','stats','progression','orders','land','layout','facilities','nextLot','provenance'];
+ const keys=['format','version','irrigation','revision','tick','seed','rng','weather','coins','water','careCredits','seeds','plots','inventory','ledger','stats','progression','orders','land','layout','facilities','nextLot','provenance'];
+ if(plain(v)&&Object.hasOwn(v,'village'))keys.push('village');
  if(plain(v)&&Object.hasOwn(v,'house'))keys.push('house');
  if(plain(v)&&Object.hasOwn(v,'foodOrder'))keys.push('foodOrder');
  const s=object(v,keys);if(s.format!=='MyFarmTwinCozy')throw Error('saveImportInvalid');if(s.version!==COZY_VERSION)throw Error(s.version>COZY_VERSION?'saveNewer':'saveImportInvalid');for(const k of ['revision','tick','seed','rng','coins','careCredits','nextLot'])integer(s[k]);if(s.nextLot<1)throw Error('saveImportInvalid');num(s.water);if(!['sunny','cloudy','rainy','hot'].includes(s.weather))throw Error('saveImportInvalid');object(s.seeds,CROP_IDS);for(const n of Object.values(s.seeds))integer(n);
+ object(s.irrigation,['prepare','reserve']);integer(s.irrigation.reserve,0,1000);
+ if(typeof s.irrigation.prepare!=='boolean'||((s.irrigation.reserve>0||s.irrigation.prepare)&&(!Array.isArray(s.facilities)||!s.facilities.some((/** @type {any} */ f)=>f?.kind==='pump'))))throw Error('saveImportInvalid');
  if(Object.hasOwn(s,'house')){
   object(s.house,['level','salesCoins']);
   integer(s.house.level,0,HOUSE_LEVELS.length);
@@ -332,5 +467,6 @@ export function validateCozyState(v){
   const market=s.layout.items.find((/** @type {Placement} */p)=>p.kind==='market');
   if(!s.house?.level||!market||market.id!==order.marketId||typeof order.meal!=='string'||!Object.hasOwn(COZY_FOOD_MENU,order.meal))throw Error('saveImportInvalid');
  }
+ validateVillage(s);
  object(s.provenance,['native','layout']);for(const k of ['native','layout'])if(s.provenance[k]!==null)text(s.provenance[k],2_100_000);if(s.provenance.native!==null)deserialize(s.provenance.native);if(s.provenance.layout!==null)validatePrototypeLayout(JSON.parse(s.provenance.layout));return s;
 }

@@ -5,8 +5,15 @@ import {Object3D,Vector3,AnimationClip,AnimationMixer,QuaternionKeyframeTrack,Ve
 import {animalPose,farmPose,penSlot} from '../client/cozy-habitat.js';
 import {createProps} from '../../tools/art/glb-prototype-models.mjs';
 import {FarmLife} from '../client/cozy-life.js';
-import {levels} from '../client/cozy-audio.js';
+import {levels,FarmAudio} from '../client/cozy-audio.js';
+import {FarmActivity} from '../client/cozy-farm-activity.js';
 
+test('the serialized props retain separate particle and ripple templates after batching',()=>{
+ const b=readFileSync(new URL('../client/assets/models/prototype/props.glb',import.meta.url));
+ const {nodes}=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));
+ const meshes=['droplet_template','ripple_template'].map(name=>nodes.find(n=>n.name===name)?.mesh);
+ assert.ok(meshes.every(Number.isInteger));assert.notEqual(meshes[0],meshes[1]);
+});
 const caps={cow:6,chicken:12,goat:11,goatKid:11,fish:120};
 for(const [species,max] of Object.entries(caps))test(species+' empty to capacity, relocation, rotations and contact lanes',()=>{
  const floor=species==='goat'||species==='goatKid'?.34:species==='fish'?.14:.035;
@@ -106,6 +113,63 @@ for(const [species,tip,threshold] of [['chicken',[.138,-.026,0],.015],['goat',[.
   console.log('max contact gap m',species,worst.toFixed(4));
  });
 }
+test('only live pond residents produce wakes, even on Low from a distant phone camera',()=>{
+ const pond={id:'pond',kind:'pond',x:22,z:17,rotation:0};
+ const world={currentView:pond.id,models:new Map([['props',{scene:createProps()}]]),manifest:{assets:{props:{url:'props.glb'}}},scene:new Group(),camera:new PerspectiveCamera(),items:new Map(),entities:new Map(),animals:new Map(),quality:'low'};
+ const life=new FarmLife(world);
+ life.sync({tick:6,weather:'hot'},[pond]);
+ life.update(0,false);
+ const empty=[life.parts.count,life.ripples.count];
+ world.animals.set('resident',{facilityId:pond.id,group:new Group()});
+ life.update(0,false);
+ assert.deepEqual([life.parts.count,life.ripples.count],[empty[0]+2,empty[1]+1]);
+ world.animals.clear();life.update(0,false);
+ assert.deepEqual([life.parts.count,life.ripples.count],empty);
+ life.update(0,true);assert.equal(life.ripples.count,0);
+ life.dispose();
+});
+
+test('the nearest available worker wins, unreachable paths, nights and a busy pump defer work',()=>{
+ const site={approach:{x:1,z:0}},workers=[7,3].map(x=>({node:{position:{x,z:0},visible:true}}));
+ let picked=null;
+ const team=Object.assign(Object.create(FarmActivity.prototype),{workers,assigned:new Set(),daylight:true,requests:[{site,mode:'tend'}],routes:{route:(from,to)=>[to]},choose:worker=>{picked=worker;}});
+ team.dispatch();assert.equal(picked,workers[1]);
+ picked=null;team.daylight=false;team.dispatch();assert.equal(picked,null);
+ team.daylight=true;team.requests[0].mode='water';workers[1].job={mode:'water',site:{}};
+ team.dispatch();assert.equal(picked,null);
+ workers[1].job=null;team.routes.route=()=>[];team.dispatch();assert.equal(picked,null);
+ team.routes.route=(from,to)=>[to];team.assigned.add(workers[1]);team.dispatch();assert.equal(picked,workers[0]);
+});
+
+test('audio is interaction gated, capped, suspended in background, muted and released',()=>{
+ const names=['window','document','AudioContext','localStorage'],before=names.map(name=>Object.getOwnPropertyDescriptor(globalThis,name));
+ const doc=Object.assign(new EventTarget(),{hidden:false});
+ let starts=0,closed=0,loops=0;
+ const param={setValueAtTime(){},exponentialRampToValueAtTime(){}};
+ class Context {
+  state='running';currentTime=0;
+  constructor(){starts++;}
+  async suspend(){this.state='suspended';}
+  async resume(){this.state='running';}
+  async close(){closed++;}
+  createGain(){return {gain:param,connect(){}};}
+  createOscillator(){return {frequency:param,connect:g=>g,start(){},stop(){}};}
+ }
+ try{
+  Object.assign(globalThis,{window:{setInterval:()=>++loops},document:doc,AudioContext:Context,localStorage:{getItem:()=>null,setItem(){}}});
+  const audio=new FarmAudio();audio.cue('water');assert.equal(starts,0);
+  for(const type of ['keydown','pointerdown'])doc.dispatchEvent(new Event(type));
+  assert.equal(starts,1);assert.equal(loops,1);
+  audio.cue('water');assert.equal(audio.voices,4);
+  doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));
+  audio.cue('order');assert.equal(audio.audio.state,'suspended');assert.equal(audio.voices,4);
+  doc.hidden=false;doc.dispatchEvent(new Event('visibilitychange'));assert.equal(audio.audio.state,'running');
+  audio.level.mute=true;audio.save();audio.cue('order');assert.equal(audio.voices,4);
+  audio.level.mute=false;audio.save();audio.cue('order');audio.cue('water');assert.equal(audio.voices,8);
+  audio.dispose();assert.equal(closed,1);assert.ok(audio.controller.signal.aborted);
+ }finally{names.forEach((key,i)=>before[i]?Object.defineProperty(globalThis,key,before[i]):delete globalThis[key]);}
+});
+
 test('effects are bounded and release their two instance pools, mute and levels are local',()=>{
  const world={models:new Map([['props',{scene:createProps()}]]),manifest:{assets:{props:{url:'props.glb'}}},scene:new Group(),camera:new PerspectiveCamera(),items:new Map(),entities:new Map(),animals:new Map(),quality:'balanced'};
  const life=new FarmLife(world);

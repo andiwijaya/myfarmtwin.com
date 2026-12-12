@@ -273,3 +273,45 @@ test('state fails closed on unknown, orphaned or oversized villages, duplicate I
  assert.equal(end.state.inventory[0].type,'omelet');
  assert.equal(end.command('village',command(end.state,'take',table)).ok,false);
 });
+test('a year of simulated weather, crops, kitchen and peers resumes without clock drift',()=>{
+ const s=start(),stove=buy(s,'warung'),module=buy(s,'hydro'),tank=buy(s,'tank');
+ buy(s,'solar');buy(s,'catchment');buy(s,'orchardMango');
+ stock(s,'egg',2);doIt(s,'cook',stove,'omelet');
+ doIt(s,'fill',module,undefined,14);doIt(s,'fill',tank,undefined,45);
+ doIt(s,'startModule',module);befriend(s);
+ const first=clone(s),steps=clone(s);
+ advance(first,120);for(let i=0;i<120;i++)advance(steps,1);
+ assert.deepEqual({...steps,revision:0},{...first,revision:0});
+ advance(first,24*370);
+ roundTrip(first);
+ assert.ok(calendar(first.tick).year>=2);
+ assert.ok(first.village.overflow>0);
+ assert.equal(first.village.friends.sari,3);
+ assert.equal(first.village.gifts.filter(k=>k==='sari').length,1);
+ const makeDisk=()=>{
+  const map=new Map();
+  return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+ };
+ const disk=makeDisk(),reader=new CozySession(disk);
+ assert.ok(reader.importBundle(JSON.stringify({format:'MyFarmTwinCozyBackup',version:3,state:first})).ok);
+ const restored=new CozySession(disk);
+ assert.deepEqual(restored.state,first);
+ const second=new CozySession(makeDisk());
+ assert.ok(second.importBundle(restored.exportBundle()).ok);assert.deepEqual(second.state,restored.state);
+ for(const id of [module,stove]){
+  const args=command(restored.state,'take',id);
+  assert.ok(restored.command('village',args).ok);
+  assert.equal(restored.command('village',args).ok,false);
+ }
+ assert.equal(restored.state.inventory.filter(l=>l.type==='omelet').length,1);
+ assert.equal(restored.state.inventory.filter(l=>l.type==='lettuce').length,1);
+ assert.equal(restored.state.village.sites.find(t=>t.id===stove).job,null);
+});
+test('an old save cannot invent goods or orders introduced in version three',()=>{
+ const s=createCozyState();s.version=2;delete s.irrigation;
+ const fake=clone(s);stock(fake,'jam',1);
+ assert.throws(()=>readCozyState(fake),/saveImportInvalid/);
+ const order=clone(s);order.orders[0].needs={jam:1};
+ assert.throws(()=>readCozyState(order),/saveImportInvalid/);
+ assert.equal(readCozyState(s).version,3);
+});
