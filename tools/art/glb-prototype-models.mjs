@@ -1,4 +1,4 @@
-import {Group,Mesh,MeshStandardMaterial,BoxGeometry,SphereGeometry,CylinderGeometry,ConeGeometry,BufferGeometry,Float32BufferAttribute,Vector3,Quaternion,CatmullRomCurve3,TubeGeometry,LatheGeometry,Vector2,DoubleSide} from 'three';
+import {Group,Mesh,MeshStandardMaterial,PlaneGeometry,BoxGeometry,SphereGeometry,CylinderGeometry,ConeGeometry,BufferGeometry,Float32BufferAttribute,Vector3,Quaternion,CatmullRomCurve3,TubeGeometry,LatheGeometry,Vector2,DoubleSide} from 'three';
 import {png} from './glb-prototype-export.mjs';
 
 // Original authoring source: metric Y-up models, authored independently from
@@ -21,7 +21,7 @@ export const textures=[
  {name:'original-straw',bytes:png(512,512,(u,v,x,y)=>{const layer=fibers(u,v,31),short=fibers(u+.017,v+.031,47),base=smoothNoise(u*18,v*18),t=clamp(.39+(base-.5)*.2+layer*.33+short*.18+(noise(x,y)-.5)*.07);return [...mix(rgb(0x7d6848),rgb(0xc4b18a),t),255];})}
 ];
 const mat=(name,color,{roughness=.8,metalness=0,texture,double=false}={})=>{const m=new MeshStandardMaterial({name,color,roughness,metalness,side:double?DoubleSide:0});if(texture!==undefined)m.userData.baseTexture=texture;return m;};
-export const materials={timber:mat('warm weathered hardwood',0xffffff,{texture:0}),soil:mat('moist tropical loam',0xffffff,{texture:1,roughness:.96}),grass:mat('tropical grass ground',0xffffff,{texture:2,roughness:1}),coat:mat('cream and charcoal dairy coat',0xffffff,{texture:3,roughness:.92}),cream:mat('warm ivory short coat',cream,{roughness:.92}),dark:mat('dark brown short coat',brown,{roughness:.94}),muzzle:mat('warm charcoal muzzle',0x4c443c,{roughness:.73}),pink:mat('soft warm inner skin',0xbc8a79,{roughness:.9}),hoof:mat('cloven horn',0x3a332b,{roughness:.7}),horn:mat('ivory horn',0xb4a487),eye:mat('dark brown wet eye',0x111510,{roughness:.13}),glint:mat('eye catchlight',0xf5f1d5,{roughness:.15}),zinc:mat('aged galvanized roof',0xffffff,{texture:4,roughness:.63,metalness:.45}),steel:mat('brushed galvanized steel',0x8d9993,{metalness:.72,roughness:.36}),water:mat('clean trough water',0x6f9b94,{roughness:.18,metalness:.12}),concrete:mat('warm lime concrete',0xa89f88,{roughness:.97}),brick:mat('local terracotta brick',0x976248,{roughness:.96}),straw:mat('dry rice straw bedding',0xffffff,{texture:5,roughness:1}),leaf:mat('tropical leaf upper',0x537242,{roughness:.86,double:true}),leafLight:mat('young tropical leaf',0x80934b,{roughness:.88,double:true}),stem:mat('green fibrous stem',0x6c8245,{roughness:.92}),red:mat('ripe tomato',0xc65c38,{roughness:.45}),green:mat('green tomato',0x8b9950,{roughness:.65}),yellow:mat('corn grain',0xd3ad52,{roughness:.8}),cloth:mat('woven feed sack',0xa79268,{roughness:1}),teal:mat('farm green enamel',0x466d65,{roughness:.5,metalness:.15})};
+export const materials={timber:mat('warm weathered hardwood',0xffffff,{texture:0}),soil:mat('moist tropical loam',0xffffff,{texture:1,roughness:.96}),grass:mat('tropical grass ground',0xffffff,{texture:2,roughness:1}),coat:mat('cream and charcoal dairy coat',0xffffff,{texture:3,roughness:.92}),cream:mat('warm ivory short coat',cream,{roughness:.92}),dark:mat('dark brown short coat',brown,{roughness:.94}),muzzle:mat('warm charcoal muzzle',0x4c443c,{roughness:.73}),pink:mat('soft warm inner skin',0xbc8a79,{roughness:.9}),hoof:mat('cloven horn',0x3a332b,{roughness:.7}),horn:mat('ivory horn',0xb4a487),eye:mat('dark brown wet eye',0x111510,{roughness:.13}),glint:mat('eye catchlight',0xf5f1d5,{roughness:.15}),zinc:mat('aged galvanized roof',0xffffff,{texture:4,roughness:.63,metalness:.45}),steel:mat('brushed galvanized steel',0x8d9993,{metalness:.72,roughness:.36}),water:mat('clean trough water',0x6f9b94,{roughness:.18,metalness:.12}),concrete:mat('warm lime concrete',0xa89f88,{roughness:.97}),brick:mat('local terracotta brick',0x976248,{roughness:.96}),straw:mat('dry rice straw bedding',0xffffff,{texture:5,roughness:1}),leaf:mat('tropical leaf upper',0x407c3c,{roughness:.86,double:true}),leafLight:mat('young tropical leaf',0x91b844,{roughness:.88,double:true}),stem:mat('green fibrous stem',0x6c8245,{roughness:.92}),red:mat('ripe tomato',0xe14424,{roughness:.45}),green:mat('green tomato',0x8b9950,{roughness:.65}),yellow:mat('corn grain',0xf5b636,{roughness:.8}),cloth:mat('woven feed sack',0xa79268,{roughness:1}),teal:mat('farm green enamel',0x466d65,{roughness:.5,metalness:.15})};
 const sphere=new SphereGeometry(1,24,16),sphereMedium=new SphereGeometry(1,16,10),sphereSmall=new SphereGeometry(1,10,6),boxGeometry=new BoxGeometry(1,1,1);
 function mesh(parent,name,geometry,material,x=0,y=0,z=0,sx=1,sy=1,sz=1){const o=new Mesh(geometry,material);o.name=name;o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o;}
 function box(parent,name,material,x,y,z,sx,sy,sz){return mesh(parent,name,boxGeometry,material,x,y,z,sx,sy,sz);}
@@ -125,7 +125,7 @@ export function createBarn(){
   beam(stalls,'stall_divider',materials.steel,[side*1.55,1.1,z],[side*4.7,1.1,z],.033,10);
  }
  // The rail is slightly inset to clear the whole rest/idle muzzle envelope.
- for(const side of [-1,1])beam(stalls,'stall_neck_rail',materials.steel,[side*1.5,.95,-3.3],[side*1.5,.95,3.3],.036,10);
+ for(const side of [-1,1])beam(stalls,'stall_neck_rail',materials.steel,[side*1.5,1.93,-3.3],[side*1.5,1.93,3.3],.036,10);
  const equipment=new Group();equipment.name='equipment';root.add(equipment);
  for(const [name,x,water]of [['feed_trough',-1.05,false],['water_trough',1.05,true]]){const g=trough(equipment,name,x,0,water);g.rotation.y=Math.PI/2;g.scale.x=2.6;}
  pail(equipment,'milk_pail',-.4,2.6);
@@ -156,16 +156,21 @@ export function createBed(){const root=new Group();root.name='bed';root.userData
 function plant(kind,stage){
  const root=new Group();root.name=kind+'_'+stage;const t=kind==='corn'?stage/4:stage/3;
  if(kind==='lettuce'){
-  const count=5+stage*4,r=.055+t*.24;
-  for(let i=0;i<count;i++){const a=i*2.39996,w=.035+t*.065,reach=r*(.4+(i%4)/5),h=.045+t*.16;leaf(root,'cupped_lettuce_leaf',i%3?materials.leafLight:materials.leaf,[0,.02,0],[Math.cos(a)*reach,h*(1-(i/count)*.7),Math.sin(a)*reach],w,.03+t*.08,10);}
+  const count=5+stage*4,r=.055+t*.256;
+  for(let i=0;i<count;i++){const a=i*2.39996,w=.037+t*.092,reach=r*(.35+(i%4)*.22),h=.045+t*.225;leaf(root,'cupped_lettuce_leaf',i%3?materials.leafLight:materials.leaf,[0,.02,0],[Math.cos(a)*reach,h*(1-(i/count)*.7),Math.sin(a)*reach],w,.03+t*.109,10);}
+  if(stage===3)for(let i=0;i<6;i++){const a=i*2.39996;leaf(root,'folded_lettuce_heart',materials.leafLight,[0,.04,0],[Math.cos(a)*.086,.247+i*.009,Math.sin(a)*.086],.095,.071,8);}
  }else if(kind==='tomato'){
   const h=.09+t*1.35;beam(root,'tomato_main_stem',materials.stem,[0,0,0],[.02,h,0],.011+t*.009,10);
+  if(stage>0){
+   beam(root,'split_bamboo_stake',materials.timber,[-.07,0,.04],[.015,1.58,.04],.017,8);
+   for(const y of [.32,.76,1.14])if(y<h)beam(root,'tomato_tie',materials.cloth,[-.065,y,.04],[.035,y,.01],.012,6);
+  }
   for(let i=0;i<3+stage*3;i++){const a=i*2.4,y=.06+(i/(3+stage*3))*h*.85,reach=.06+t*.29,end=[Math.cos(a)*reach,y+.04,Math.sin(a)*reach];beam(root,'tomato_branch',materials.stem,[0,y,0],end,.006,6);for(const side of [-1,1])leaf(root,'serrated_tomato_foliage',materials.leaf,end,[end[0]+Math.cos(a+side*.8)*(.09+t*.09),end[1]+.025,end[2]+Math.sin(a+side*.8)*(.09+t*.09)],.025+t*.04,.015,8);}
-  if(stage>=2)for(let i=0;i<3+stage;i++){const a=i*2.2,y=.3+(i%3)*.23;round(root,'tomato_fruit',stage===3?materials.red:materials.green,Math.cos(a)*.17,y,Math.sin(a)*.17,.065,.059,.065);for(let k=0;k<5;k++)leaf(root,'tomato_calyx',materials.stem,[Math.cos(a)*.17,y+.06,Math.sin(a)*.17],[Math.cos(a)*.17+Math.cos(k*1.257)*.035,y+.055,Math.sin(a)*.17+Math.sin(k*1.257)*.035],.008,.005,3);}
+  if(stage>=2)for(let i=0;i<3+stage;i++){const a=i*2.2,y=.3+(i%3)*.23;round(root,'tomato_fruit',stage===3?materials.red:materials.green,Math.cos(a)*.195,y,Math.sin(a)*.195,.085,.08,.085);for(let k=0;k<5;k++)leaf(root,'tomato_calyx',materials.stem,[Math.cos(a)*.195,y+.08,Math.sin(a)*.195],[Math.cos(a)*.195+Math.cos(k*1.257)*.043,y+.068,Math.sin(a)*.195+Math.sin(k*1.257)*.043],.008,.005,3);}
  }else{
   const h=[.04,.19,.8,1.65,2.05][stage];beam(root,'corn_stalk',materials.stem,[0,0,0],[0,h,0],.009+t*.018,10);
   for(let i=0;i<2+stage*2;i++){const a=i*2.72,y=h*(.13+i/(3+stage*2)*.7),reach=.04+t*.48;leaf(root,'arching_corn_leaf',materials.leafLight,[0,y,0],[Math.cos(a)*reach,y+.03+t*.11,Math.sin(a)*reach],.012+t*.06,.015+t*.13,12);}
-  if(stage>=3){for(const side of [-1,1]){const ear=round(root,'corn_ear_husk',materials.leafLight,side*.085,h*.55,0,.065,.21,.065);ear.rotation.z=-side*.3;if(stage===4){const grain=round(root,'visible_golden_corn',materials.yellow,side*.103,h*.58,.038,.037,.14,.03);grain.rotation.z=-side*.3;}}for(const a of [0,1.4,2.8,4.2])tube(root,'corn_tassel',materials.yellow,[[0,h-.08,0],[Math.cos(a)*.09,h+.12,Math.sin(a)*.09],[Math.cos(a)*.16,h+.19,Math.sin(a)*.16]],.008,.003,5);}
+  if(stage>=3){for(const side of [-1,1]){const ear=round(root,'corn_ear_husk',materials.leafLight,side*.085,h*.55,0,.065,.21,.065);ear.rotation.z=-side*.3;if(stage===4){const grain=round(root,'visible_golden_corn',materials.yellow,side*.119,h*.59,.04,.052,.179,.048);grain.rotation.z=-side*.3;}}for(const a of [0,1.4,2.8,4.2])tube(root,'corn_tassel',materials.yellow,[[0,h-.08,0],[Math.cos(a)*.09,h+.12,Math.sin(a)*.09],[Math.cos(a)*.16,h+.19,Math.sin(a)*.16]],.008,.003,5);}
  }
  return root;
 }
@@ -177,16 +182,32 @@ export function createVegetation(){
  for(let i=0;i<10;i++){const a=i*2.4,len=1.6+(i%3)*.28,origin=[.08,2.15+(i%3)*.13,0],tip=[Math.cos(a)*len,2.05+(i%4)*.18,Math.sin(a)*len];leaf(banana,'broad_banana_blade',i%2?materials.leaf:materials.leafLight,origin,tip,.27,.5,20);tube(banana,'banana_midrib',materials.stem,[origin,[Math.cos(a)*len*.45,2.7,Math.sin(a)*len*.45],tip],.016,.005,6);}
  const palm=new Group();palm.name='palm';root.add(palm);loftY(palm,'curved_palm_trunk',materials.timber,[[0,0,0,.2,.2],[1,.06,.02,.18,.18],[2,.16,.03,.15,.15],[3,.28,.04,.12,.12],[4,.38,.03,.1,.1]],24);
  for(let y=.2;y<3.9;y+=.18){const ring=mesh(palm,'palm_trunk_ring',new CylinderGeometry(.16-y*.015,.17-y*.015,.025,20),materials.concrete,y*.095,y,0);ring.scale.z=.98;}
- for(let i=0;i<9;i++){const a=i*Math.PI*2/9;const start=[.38,4,.03],mid=[.38+Math.cos(a)*1,4.5,Math.sin(a)],end=[.38+Math.cos(a)*2.1,3.8,Math.sin(a)*2.1];tube(palm,'palm_frond_spine',materials.stem,[start,mid,end],.025,.005,7);for(let j=1;j<=9;j++){const t=j/10,cx=.38+Math.cos(a)*2.1*t,cz=Math.sin(a)*2.1*t,cy=4+Math.sin(t*Math.PI)*.5-.2*t;for(const s of [-1,1])leaf(palm,'palm_leaflet',materials.leaf,[cx,cy,cz],[cx+Math.cos(a+s*1.1)*.55*(1-t*.6),cy-.2,cz+Math.sin(a+s*1.1)*.55*(1-t*.6)],.035,.05,6);}}
+ for(let i=0;i<12;i++){
+  const a=i*2.39996,reach=1.7+(i%4)*.26,drop=(i%3)*.48-.19;
+  const axis=t=>[.38+Math.cos(a)*reach*t,4+Math.sin(t*Math.PI)*.68-drop*t,.03+Math.sin(a)*reach*t];
+  tube(palm,'palm_frond_spine',materials.stem,[axis(0),axis(.45),axis(1)],.03,.005,7);
+  for(let j=1;j<=9;j++){
+   const t=j/10,[x,y,z]=axis(t);
+   for(const side of [-1,1]){
+    const sweep=a+side*(1.3-.48*t),length=.73*(1-.46*t);
+    leaf(palm,'palm_leaflet',(i+j)%4?materials.leaf:materials.leafLight,[x,y,z],
+     [x+Math.cos(sweep)*length,y-.3*t-.115,z+Math.sin(sweep)*length],.094,.053,5);
+   }
+  }
+ }
  for(const a of [0,2,4])round(palm,'coconut',materials.timber,.38+Math.cos(a)*.18,3.88,Math.sin(a)*.18,.11,.14,.11);
  const grass=new Group();grass.name='grass';root.add(grass);for(let i=0;i<18;i++){const a=i*2.4,r=(i%5)*.02,h=.16+(i%4)*.06;leaf(grass,'grass_blade',i%3?materials.leaf:materials.leafLight,[Math.cos(a)*r,0,Math.sin(a)*r],[Math.cos(a)*(.13+r),h,Math.sin(a)*(.13+r)],.012,.035,5);}
  const shrub=new Group();shrub.name='shrub';root.add(shrub);for(let i=0;i<9;i++){const a=i*2.4;beam(shrub,'shrub_branch',materials.timber,[0,0,0],[Math.cos(a)*.35,.5+(i%3)*.13,Math.sin(a)*.35],.014,6);for(let j=0;j<4;j++)leaf(shrub,'shrub_leaf',materials.leaf,[Math.cos(a)*.2,.3+j*.1,Math.sin(a)*.2],[Math.cos(a+j)*.6,.4+j*.1,Math.sin(a+j)*.6],.085,.06,8);}
  return root;
 }
 export function createFence(){const root=new Group();root.name='fence';root.userData={length:2};for(const x of [-1,1]){box(root,'fence_post',materials.timber,x,.55,0,.12,1.1,.12);mesh(root,'post_cap',new ConeGeometry(.09,.09,4),materials.timber,x,1.145,0).rotation.y=Math.PI/4;}for(const y of [.42,.83])box(root,'fence_rail',materials.timber,0,y,0,2,.105,.06);return root;}
-export function createPath(){const root=new Group();root.name='path';root.userData={footprint:[2,2]};box(root,'compacted_soil_path',materials.soil,0,.007,0,2,.014,2);for(let i=0;i<12;i++){const a=i*2.4,r=.25+(i%4)*.16;round(root,'small_path_stone',materials.concrete,Math.cos(a)*r,.019,Math.sin(a)*r,.035+(i%3)*.01,.018,.03);}return root;}
+export function createPath(){const root=new Group();root.name='path';root.userData={footprint:[2,2]};box(root,'compacted_soil_path',materials.soil,0,.007,0,2,.014,2);for(let i=0;i<12;i++){const a=i*2.4,r=.25+(i%4)*.16;round(root,'small_path_stone',materials.concrete,Math.cos(a)*r,.019,Math.sin(a)*r,.035+(i%3)*.01,.018,.03);}for(let i=0;i<14;i++){const s=i%2?1:-1;round(root,'broken_verge',materials.soil,s*(.98+Math.sin(i*1.8)*.046),.006,-.92+(i%7)*.304,.073+.026*(i%3),.012,.19);}return root;}
 export function createProps(){
  const root=new Group();root.name='prop_templates';trough(root,'feed_trough');trough(root,'water_trough',0,0,true);pail(root,'milk_pail');
+ // Flat GLB receiver, instanced for soil contact and worn entrance masks.
+ const patch=new PlaneGeometry(1,1);patch.rotateX(-Math.PI/2);
+ const contact=new Group();contact.name='ground_mask';root.add(contact);
+ mesh(contact,'contact_receiver',patch,materials.soil);
  const crate=new Group();crate.name='crate';root.add(crate);for(const side of [-1,1])for(let y=.08;y<.5;y+=.13){box(crate,'crate_side',materials.timber,side*.32,y,0,.045,.095,.8);box(crate,'crate_end',materials.timber,0,y,side*.38,.62,.095,.04);}for(let x=-.25;x<.3;x+=.12)box(crate,'crate_floor',materials.timber,x,.025,0,.095,.05,.76);
  const bag=new Group();bag.name='feed_bag';root.add(bag);loftY(bag,'woven_feed_sack',materials.cloth,[[0,0,0,.22,.16],[.05,0,0,.26,.19],[.35,0,0,.24,.18],[.6,0,0,.19,.13],[.67,0,0,.13,.08]],24);box(bag,'sack_green_label',materials.teal,0,.34,.18,.25,.2,.01);
  const pump=new Group();pump.name='pump';root.add(pump);box(pump,'pump_plinth',materials.concrete,0,.08,0,.8,.16,.65);round(pump,'pump_motor',materials.teal,-.1,.32,0,.28,.21,.22);mesh(pump,'pump_housing',new CylinderGeometry(.19,.19,.22,24),materials.steel,.2,.3,0).rotation.z=Math.PI/2;tube(pump,'pump_pipe',materials.steel,[[.3,.3,0],[.5,.3,0],[.5,.1,.3],[.5,.05,.6]],.045,.045,10);

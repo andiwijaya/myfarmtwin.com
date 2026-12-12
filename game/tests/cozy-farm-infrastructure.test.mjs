@@ -152,10 +152,10 @@ test('roadside trees are filtered against the current truck route and return whe
  const world=worldFixture(),traffic=new FarmTraffic(world),items=builtFarm();
  const trees=new Map();
  const scenery={
-  host:world.host,vergeScenery:new Group(),
+  host:world.host,quality:"balanced",vergeScenery:new Group(),
   instanceScenery(_,kind,transforms){trees.set(kind,transforms.map(matrix=>new Vector3().setFromMatrixPosition(matrix)));},
  };
- const trunk=()=>[...trees.get('palm'),...trees.get('banana')];
+ const trunk=()=>['palm','palm_1','palm_2','banana'].flatMap(name=>trees.get(name));
  try{
   assert.equal(traffic.sync(6,items),true);
   CozyWorld.prototype.syncVergeScenery.call(scenery,traffic);
@@ -171,6 +171,12 @@ test('roadside trees are filtered against the current truck route and return whe
   const next=trunk();
   assert.ok(next.every(point=>!traffic.onRoad(point,.8)));
   assert.ok(next.some(point=>first.every(previous=>!point.equals(previous))),'a tree reappears off the moved route');
+  assert.equal(next.length+Number(world.host.dataset.roadTreesCleared),38);
+  scenery.quality='high';
+  CozyWorld.prototype.syncVergeScenery.call(scenery,traffic);
+  assert.ok(trunk().length>next.length);
+  assert.ok(trunk().every(point=>!traffic.onRoad(point,.8)));
+  assert.ok([...trees.get('grass'),...trees.get('verge_flowers')].every(point=>!traffic.onRoad(point)));
  }finally{traffic.dispose();}
 });
 

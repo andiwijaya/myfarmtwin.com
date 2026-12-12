@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import {cropStage} from './cozy-garden.js';
 import {COZY_CROPS} from './cozy-domain.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {initialModels,facilityModels,ModelQueue} from './cozy-model-queue.js';
+import {GroundDetails,shadeSoil,shelterView,daylightAt} from './cozy-surfaces.js';
+import {animalPose,farmPose,gaitScale} from './cozy-habitat.js';
+import {FarmLife} from './cozy-life.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
 import {createAnimalAnimation} from './cozy-animation.js';
@@ -28,6 +32,10 @@ export class CozyWorld{
  constructor(host,options){
   this.host=host;this.options=options;this.disposed=false;this.cameraPreferenceReady=false;this.cameraInteraction=false;this.cameraPreferenceDirty=false;this.cameraPreferenceSaving=false;this.cameraSaveTimer=0;this.cameraInteractionAt=0;this.cameraPreferenceSignature='';/** @type {string|null} */this.cameraPreferenceRaw=null;this.frame=0;this.lastTime=0;this.selected='';this.currentView='overview';this.interiorId='';this.placing=false;this.key='';this.landLevel=-1;/** @type {THREE.Group|null} */this.landMarkers=null;this.quality='auto';this.modelCount=0;this.loadStarted=performance.now();
   /** @type {Map<string,any>} */this.models=new Map();
+  /** @type {ModelQueue|null} */this.modelQueue=null;
+  this.coreReady=false;
+  /** @type {GroundDetails|null} */this.groundDetails=null;
+  this.lighting=daylightAt(6,'sunny');
   /** @type {Map<string,THREE.Group>} */this.entities=new Map();
   /** @type {Map<string,any>} */this.animals=new Map();
   /** @type {Map<string,any>} */this.items=new Map();this.cropBatches=/** @type {THREE.InstancedMesh[]} */([]);this.cropKey='';this.windMatrix=new THREE.Matrix4();this.windRotation=new THREE.Matrix4();
@@ -40,6 +48,7 @@ export class CozyWorld{
   /** @type {number[]} */this.frameSamples=[];
   this.houseLevel=0;
   /** @type {FarmActivity|null} */this.farmActivity=null;
+  /** @type {FarmLife|null} */this.life=null;
   /** @type {FarmTraffic|null} */this.farmTraffic=null;
   /** @type {FarmPower|null} */this.farmPower=null;
   this.camera=new THREE.PerspectiveCamera(43,1,.08,2500);this.camera.position.set(42,11.3,46);
@@ -74,13 +83,23 @@ export class CozyWorld{
    if(widthChanged&&this.items.size&&(this.currentView==='overview'||house))this.focus(this.currentView,false);
   },{signal:this.abort.signal});
  }
- async load(){
-  const response=await fetch(worldManifestUrl,{cache:'no-cache'});if(!response.ok)throw Error('Manifest unavailable');this.manifest=await response.json();const assets=this.manifest.assets,loader=new GLTFLoader(),names=Object.keys(assets);this.modelCount=names.length+names.filter(n=>assets[n].lod?.far).length;let ready=0;
-  // The terrain and core garden are decoded first; the same cache owns all
-  // models. Bounded workers avoid simultaneous texture decode spikes.
-  const ordered=['terrain','bed','crops','barn','cow',...names.filter(n=>!['terrain','bed','crops','barn','cow'].includes(n)),...names.filter(n=>assets[n].lod?.far).map(n=>n+':far')];let index=0;
-  await Promise.all(Array.from({length:3},async()=>{while(index<ordered.length){const name=ordered[index++],entry=name.endsWith(':far')?assets[name.slice(0,-4)].lod.far:assets[name];if(!entry)continue;const model=await loader.loadAsync(entry.url+'?v='+entry.sha256.slice(0,16));if(this.disposed){this.releaseModel(model);continue;}this.models.set(name,model);this.options.onProgress(++ready,this.modelCount);}}));
-  if(this.disposed)return;this.createLandscape();this.farmActivity=new FarmActivity(this);this.farmTraffic=new FarmTraffic(this);this.farmPower=new FarmPower(this);this.host.dataset.modelsReady='true';this.host.dataset.models=String(this.models.size);this.host.dataset.glbOnly='true';this.host.dataset.loadMs=String(Math.round(performance.now()-this.loadStarted));this.frame=requestAnimationFrame(t=>this.animate(t));
+ /** @param {string} kind */
+ async ensureKind(kind){
+  const queue=this.modelQueue;
+  if(!queue||this.disposed)throw Error('Farm models unavailable');
+  const names=kind==='all'?Object.keys(queue.catalog):facilityModels(kind);
+  await queue.ensure(names);
+  if(this.disposed)throw Error('World closed');
+  this.host.dataset.models=String(this.models.size);
+ }
+ /** @param {string[]} [owned] */
+ async load(owned=[]){
+  const response=await fetch(worldManifestUrl,{cache:'no-cache'});if(!response.ok)throw Error('Manifest unavailable');this.manifest=await response.json();const assets=this.manifest.assets,loader=new GLTFLoader();
+  const keys=initialModels(assets,owned);
+  this.modelQueue=new ModelQueue(assets,this.models,url=>loader.loadAsync(url),asset=>this.releaseModel(asset));
+  this.modelCount=this.modelQueue.expand(keys).length;
+  await this.modelQueue.ensure(keys,(ready,total)=>this.options.onProgress(ready,total));
+  if(this.disposed)return;this.createLandscape();this.life=new FarmLife(this);this.groundDetails=new GroundDetails(this);this.coreReady=true;this.farmActivity=new FarmActivity(this);this.farmTraffic=new FarmTraffic(this);this.farmPower=new FarmPower(this);this.host.dataset.modelsReady='true';this.host.dataset.models=String(this.models.size);this.host.dataset.glbOnly='true';this.host.dataset.loadMs=String(Math.round(performance.now()-this.loadStarted));this.frame=requestAnimationFrame(t=>this.animate(t));
  }
  /** @param {string} view */
  cameraItem(view){const id=view.startsWith('inside:')?view.slice(7):view;return this.items.get(id)||this.animals.get(id)?.item;}
@@ -211,7 +230,16 @@ export class CozyWorld{
   this.renderer.setSize(Math.floor(rect.width),Math.floor(rect.height),false);
  }
  /** @param {string} quality */
- setQuality(quality){this.quality=quality;const ratio=quality==='high'?2:quality==='balanced'?1:Math.min(window.devicePixelRatio||1,1.5);this.renderer.setPixelRatio(ratio);this.host.dataset.quality=quality;if(this.controls)this.resize();}
+ setQuality(quality){this.quality=quality;const ratio=quality==='high'?2:quality==='balanced'?1:Math.min(window.devicePixelRatio||1,1.5);this.renderer.setPixelRatio(ratio);this.host.dataset.quality=quality;
+  if(this.sun){
+   const n=quality==='high'?2048:quality==='balanced'?768:1536;
+   if(this.sun.shadow.mapSize.x!==n){
+    this.sun.shadow.mapSize.set(n,n);
+    this.sun.shadow.map?.dispose();this.sun.shadow.map=null;
+   }
+  }
+  if(this.farmTraffic)this.syncVergeScenery(this.farmTraffic);
+  if(this.controls)this.resize();}
  /** @param {string} name @param {string} [node] */
  clone(name,node){const asset=this.models.get(name);if(!asset)throw Error('Missing GLB: '+name);const source=node?asset.scene.getObjectByName(node):asset.scene;if(!source)throw Error('Missing GLB template: '+name+'/'+node);const roots=/** @type {THREE.Object3D[]} */([]),group=new THREE.Group(),far=this.models.get(name+':far'),farSource=node?far?.scene.getObjectByName(node):far?.scene;const make=(/** @type {THREE.Object3D} */root,/** @type {string} */url)=>{const object=cloneSkeleton(root);roots.push(object);object.traverse(child=>{child.userData.glbAsset=url;if(child instanceof THREE.Mesh){child.castShadow=true;child.receiveShadow=true;}});return object;};if(farSource){const lod=new THREE.LOD();lod.addLevel(make(source,this.manifest.assets[name].url),0);lod.addLevel(make(farSource,this.manifest.assets[name].lod.far.url),this.manifest.assets[name].lod.far.distance||28);group.add(lod);}else group.add(make(source,this.manifest.assets[name].url));group.userData.glbAsset=this.manifest.assets[name].url;group.userData.animationRoots=roots;return group;}
  /** @param {string} name @param {string[]} nodes */
@@ -236,21 +264,31 @@ export class CozyWorld{
  syncVergeScenery(traffic){
   this.vergeScenery.traverse(node=>{if(node instanceof THREE.InstancedMesh)node.dispose();});
   this.vergeScenery.clear();
-  /** @type {THREE.Matrix4[]} */const palms=[];
+  /** @type {THREE.Matrix4[][]} */const palms=[[],[],[]];
+  /** @type {THREE.Matrix4[]} */const flowers=[];
   /** @type {THREE.Matrix4[]} */const bananas=[];
   /** @type {THREE.Matrix4[]} */const grass=[];
   let clearedTrees=0;
   for(let i=0;i<38;i++){
    const angle=i/38*Math.PI*2,x=Math.cos(angle)*(39.5+(i%3)*.6),z=Math.sin(angle)*(29+(i%4)*.5);
    if(traffic.onRoad({x,z},.8)){clearedTrees++;continue;}
-   (i%3?palms:bananas).push(sceneryMatrix(x,z,i*2.37,.8+(i%5)*.07));
+   if(i%4===0){
+    bananas.push(sceneryMatrix(x,z,i*2.37,1.13));
+    if(this.quality!=='balanced'&&!traffic.onRoad({x:x+.97,z:z+.38},1)){
+     bananas.push(sceneryMatrix(x+.97,z+.38,i*1.39,.73));
+     if(!traffic.onRoad({x:x+.5,z:z-.65}))grass.push(sceneryMatrix(x+.5,z-.65,i,1.8));
+     if(!traffic.onRoad({x:x-.6,z:z-.66}))flowers.push(sceneryMatrix(x-.6,z-.66,i,1.1));
+    }
+   }else palms[i%3].push(sceneryMatrix(x,z,i*2.37,.87+(i%5)*.083));
   }
-  for(let i=0;i<100;i++){
+  const tufts=this.quality==='balanced'?78:this.quality==='high'?226:154;
+  for(let i=0;i<tufts;i++){
    const x=-42+((i*37.51)%84),z=-32+((i*29.71)%64);
    if((Math.abs(x)<30&&Math.abs(z)<25)||traffic.onRoad({x,z}))continue;
    grass.push(sceneryMatrix(x,z,i*.73,.6+(i%7)*.08));
   }
-  this.instanceScenery('vegetation','palm',palms,true,this.vergeScenery);
+  palms.forEach((list,i)=>this.instanceScenery('vegetation',i?'palm_'+i:'palm',list,this.quality!=='balanced',this.vergeScenery));
+  this.instanceScenery('vegetation','verge_flowers',flowers,false,this.vergeScenery);
   this.instanceScenery('vegetation','banana',bananas,true,this.vergeScenery);
   this.instanceScenery('vegetation','grass',grass,true,this.vergeScenery);
   this.host.dataset.roadTreesCleared=String(clearedTrees);
@@ -261,7 +299,7 @@ export class CozyWorld{
  bind(group,id,selectId=id){group.traverse(child=>{child.userData.entityId=selectId;});group.userData.entityId=selectId;this.entities.set(id,group);this.scene.add(group);}
  /** @param {any} state @param {any} [layout] */
  sync(state,layout=state.layout){
-  if(this.models.size!==this.modelCount||!this.modelCount)return;
+  if(!this.coreReady)return;
   const houseLevel=state.house?.level??0;
   const key=state.revision+':'+houseLevel+':'+JSON.stringify(layout)+':'+JSON.stringify(state.foodOrder??null);
   if(key===this.key)return;
@@ -287,18 +325,24 @@ export class CozyWorld{
     this.host.dataset.houseSatellite=String(group.userData.hasSatellite===true);
    }
    group.position.set(item.x,0,item.z);group.rotation.y=item.rotation;group.userData.kind=item.kind;
+   if(item.kind==='bed'){
+    const plot=state.plots.find((/** @type {any} */p)=>'bed.'+p.id===item.id);
+    if(plot)shadeSoil(this,group,plot.soilWaterMm);
+   }
 
    const facility=state.facilities.find((/** @type {any} */f)=>f.id===item.id);if(facility)this.syncFacility(group,facility,item);
   }
+  this.groundDetails?.sync(layout.items);
+  this.life?.sync(state,layout.items);
   this.syncCrops(state,layout);
   this.farmActivity?.sync(state.tick,layout.items,houseLevel,state.foodOrder??null);
   if(this.farmTraffic?.sync(state.tick,layout.items,state.foodOrder??null))this.syncVergeScenery(this.farmTraffic);
   this.farmPower?.sync(state.tick,layout.items,houseLevel,point=>this.farmTraffic?.onRoad(point)??false);
-  const hour=state.tick%24,night=hour<5||hour>=20;
-  this.sun.intensity=night?.7:hour<8||hour>=17?2.2:3.15;
-  this.hemi.intensity=night?1.1:1.65;
-  this.sun.color.set(hour<8||hour>=17?'#ffdfad':'#fff2da');
-  this.renderer.toneMappingExposure=night?.85:1.06;
+  const hour=state.tick%24;
+  this.lighting=daylightAt(hour,state.weather);
+  if(initial)this.updateLighting(1);
+
+
   this.sky.setHour(hour);
   this.fog.color.copy(this.sky.haze);
   this.setInterior(this.interiorId);this.markSelection();this.audit();this.updateCameraUndoState();if(initial&&!this.cameraInteraction)this.focus('overview',false);
@@ -315,17 +359,47 @@ export class CozyWorld{
   const water=group.getObjectByName('water_surface');if(water)water.traverse(child=>{if(child instanceof THREE.Mesh){const mats=Array.isArray(child.material)?child.material:[child.material];for(const material of mats){if(material instanceof THREE.MeshStandardMaterial){material.transparent=true;material.opacity=.55;material.roughness=.18;material.depthWrite=false;}}}});
   const shown=facility.animals.flatMap((/** @type {any} */animal)=>Array.from({length:animal.count},(_,member)=>({animal,member})));for(let i=0;i<shown.length;i++){const {animal,member}=shown[i],renderId=member===0?animal.id:animal.id+'.member.'+member;const model=animal.species==='chicken'?'chicken':animal.species==='goat'?(animal.growth<.45?'goatKid':'goat'):animal.species==='fish'?'fish':'cow';let entry=this.animals.get(renderId);if(entry&&entry.model!==model){this.removeAnimal(renderId);this.discard(entry.group);this.entities.delete(renderId);entry=null;}
    if(!entry){const clone=this.clone(model);this.bind(clone,renderId,animal.id);const animation=createAnimalAnimation(clone.userData.animationRoots,this.models.get(model).animations),{mixers,actions}=animation;entry={group:clone,animation,mixers,actions,active:'',baseActivity:'idle',model,facilityId:facility.id,index:i,item,override:null};this.animals.set(renderId,entry);for(const mixer of mixers)mixer.setTime(i*.67);}
-   entry.item=item;entry.index=i;entry.facilityId=facility.id;entry.group.scale.setScalar(animal.species==='fish'?clamp(Math.cbrt(animal.massG/500),.25,1.4):1);const activity=animal.species==='fish'?'swim':facility.feedG>0&&i%3===0?'eat':'idle';entry.baseActivity=activity;this.setAnimalAction(entry,activity);
-   this.placeAnimal(entry,0);
+   entry.item=item;entry.index=i;entry.facilityId=facility.id;entry.group.scale.setScalar(animal.species==='fish'?clamp(Math.cbrt(animal.massG/500),.25,1.4):1);entry.fed=facility.feedG>0||facility.forageG>0;entry.watered=facility.waterMl>0;
+   this.placeAnimal(entry,(this.lastTime||performance.now())/1000);
   }
  }
+ /** @param {string} type @param {string[]} ids @param {string} [facility] */
+ respond(type,ids,facility){
+  if(facility)this.activity(facility,type==='feed'?'eat':type==='waterFacility'?'drink':'idle');
+  this.life?.celebrate(type,ids);
+  if(/sell|order|trade/i.test(type)){
+   const site=this.life?.market;if(site)this.farmActivity?.request(site.id,'market');
+  }else for(const id of ids.slice(0,2))this.farmActivity?.request(id,type==='water'?'water':'tend');
+ }
  /** @param {any} entry @param {string} activity */
- setAnimalAction(entry,activity){if(entry.active===activity)return;const next=entry.actions.get(activity)||entry.actions.get('idle');if(!next)return;for(const action of entry.actions.get(entry.active)||[])action.fadeOut(.4);for(const action of next)action.reset().fadeIn(.4).play();entry.active=activity;}
+ setAnimalAction(entry,activity){if(entry.active===activity)return;const next=entry.actions.get(activity)||entry.actions.get('idle');if(!next)return;for(const action of entry.actions.get(entry.active)||[])action.fadeOut(.4);for(const action of next){action.reset().fadeIn(.25).play();if(activity==='idle'||activity==='rest')action.time+=entry.index*.117%1;}entry.active=activity;}
  /** @param {string} facility @param {string} clip */
- activity(facility,clip){for(const entry of this.animals.values())if(entry.facilityId===facility){entry.override={clip,until:performance.now()+6500};this.setAnimalAction(entry,clip);}}
+ activity(facility,clip){
+  if(!['eat','drink'].includes(clip))return;
+  for(const entry of this.animals.values())if(entry.facilityId===facility)
+   entry.override={clip,start:performance.now()/1000};
+ }
  /** @param {any} entry @param {number} time */
- placeAnimal(entry,time){const {item,index:i,model,group}=entry;let x=0,z=0,y=(this.manifest.assets[item.kind]?.interiorFloorY||0)+.04,heading=0;if(model==='cow'){x=i%2?3.2:-3.2;z=[-2.2,0,2.2][Math.floor(i/2)];y=.038;heading=i%2?Math.PI:0;}else if(model==='chicken'){x=[-2.35,0,2.35][i%3];z=[-1.5,-.4,.95,2.15][Math.floor(i/3)];y=.035;heading=i%3===0?0:i%3===2?Math.PI:i%2?Math.PI/2:-Math.PI/2;}else if(model==='goat'||model==='goatKid'){const anchors=[[-3.15,-3.58,Math.PI],[3.15,-3.58,0],[-3.15,-1.65,Math.PI],[3.15,-1.65,0],[-3.15,-.55,Math.PI],[3.15,-.55,0],[-3.15,.65,Math.PI],[3.15,.65,0],[-3,2,0],[3,2,Math.PI],[-3,3.6,0]];[x,z,heading]=anchors[i]||anchors[0];y=z> -1&&z<1?.379:.342;}else{const angle=time*(.12+(i%5)*.015)+i*2.399;x=Math.cos(angle)*(1.4+(i%7)*.45);z=Math.sin(angle)*(1.1+(i%6)*.38);y=(this.manifest.assets.pond?.fishRootY||.17)+Math.sin(time*.7+i)*.035;heading=-Math.atan2(Math.cos(angle),-Math.sin(angle));}
-  if(entry.active==='walk'&&model!=='fish'){x+=Math.sin(time*.7+i)*.025;z+=Math.cos(time*.7+i)*.025;}const offset=v(x,y,z).applyAxisAngle(UP,item.rotation);group.position.set(item.x+offset.x,offset.y,item.z+offset.z);group.rotation.y=item.rotation+heading;
+ placeAnimal(entry,time){
+  const local=animalPose(entry.model,entry.index,time,entry.override,entry.fed,entry.watered);
+  if(entry.override&&time-entry.override.start>12)entry.override=null;
+  if(entry.lastLocal&&entry.itemId===entry.item.id&&entry.slotIndex===entry.index&&entry.model!=='fish'){
+   const dx=local.x-entry.lastLocal.x,dz=local.z-entry.lastLocal.z;
+   const dist=Math.hypot(dx,dz),limit=Math.max(0,Math.min(time-entry.lastPoseTime,.08))*.69;
+   if(dist>limit+.001){
+    local.x=entry.lastLocal.x+dx*limit/dist;local.z=entry.lastLocal.z+dz*limit/dist;
+    local.clip='walk';
+    local.reverse=dx*Math.cos(local.heading)-dz*Math.sin(local.heading)<0;
+   }
+  }
+  const target=farmPose(entry.item,local);
+  entry.lastPoseTime=time;entry.lastLocal=local;entry.itemId=entry.item.id;entry.slotIndex=entry.index;
+  this.setAnimalAction(entry,target.clip);
+  if(target.clip==='walk')for(const action of entry.actions.get('walk')??[])
+   action.timeScale=gaitScale(entry.model,entry.index,'walk')*(target.reverse?-1:1);
+  entry.group.position.set(target.x,target.y,target.z);
+  entry.group.rotation.y=target.heading;
+
  }
  /** @param {any} item */
  itemModel(item){
@@ -362,7 +436,18 @@ export class CozyWorld{
  setInterior(id,resetFov=false){const changed=id!==this.interiorId;this.interiorId=id;for(const [key,item]of this.items){if(!['barn','coop','goatShelter','market'].includes(item.kind))continue;this.entities.get(key)?.traverse(node=>{if(node.name==='roof'||node.name.startsWith('roof_'))node.visible=key!==id;});}const item=this.items.get(id);this.fill.visible=!!item;if(item)this.fill.position.set(item.x,2,item.z);this.controls.minDistance=id?1.1:2;this.controls.maxDistance=id?14:170;this.controls.maxPolarAngle=Math.PI*(id?.49:.475);if(changed||resetFov)this.camera.fov=id?54:43;this.camera.updateProjectionMatrix();}
  /** @param {string} id */
  select(id){this.selected=id;this.markSelection();}
- markSelection(){for(const [id,group]of this.entities){const selected=id===this.selected||group.userData.entityId===this.selected;group.traverse(node=>{if(!(node instanceof THREE.Mesh))return;if(selected&&!node.userData.ownedMaterials){const materials=(Array.isArray(node.material)?node.material:[node.material]).map(mat=>{const clone=mat.clone();this.ownedMaterials.add(clone);return clone;});node.material=Array.isArray(node.material)?materials:materials[0];node.userData.ownedMaterials=true;}if(node.userData.ownedMaterials)for(const mat of Array.isArray(node.material)?node.material:[node.material])if(mat instanceof THREE.MeshStandardMaterial){mat.emissive.set(selected?'#a2b761':'#000000');mat.emissiveIntensity=selected?.13:0;}});}}
+ /** @param {number} blend */
+ updateLighting(blend){
+  const {sun,strength,sky,exposure,far}=this.lighting;
+  this.sun.intensity+=(strength-this.sun.intensity)*blend;
+  this.sun.color.lerp(sun,blend);
+  this.hemi.intensity+=(sky-this.hemi.intensity)*blend;
+  this.renderer.toneMappingExposure+=(exposure-this.renderer.toneMappingExposure)*blend;
+  this.fog.far+=(far-this.fog.far)*blend;
+ }
+ markSelection(){for(const [id,group]of this.entities){const selected=id===this.selected||group.userData.entityId===this.selected;if(['barn','goatShelter','coop'].includes(group.userData.kind))shelterView(this,group,selected||id===this.interiorId);
+   group.traverse(node=>{if(!(node instanceof THREE.Mesh))return;if(selected&&!node.userData.ownedMaterials){const materials=(Array.isArray(node.material)?node.material:[node.material]).map(mat=>{const clone=mat.clone();this.ownedMaterials.add(clone);return clone;});node.material=Array.isArray(node.material)?materials:materials[0];node.userData.ownedMaterials=true;}if(node.userData.ownedMaterials)for(const mat of Array.isArray(node.material)?node.material:[node.material])if(mat instanceof THREE.MeshStandardMaterial){const edge=group.userData.kind==='bed'&&/hardwood|timber/i.test(mat.name+' '+node.name);
+    mat.emissive.set(edge?'#ffdb70':'#afc66f');mat.emissiveIntensity=selected?(edge?.56:.06):0;}});}}
  /** @param {THREE.Object3D} group */
  discard(group){group.removeFromParent();group.traverse(node=>{if(node instanceof THREE.Mesh&&node.userData.ownedMaterials){for(const mat of Array.isArray(node.material)?node.material:[node.material]){this.ownedMaterials.delete(mat);mat.dispose();}node.userData.ownedMaterials=false;}});}
  /** @param {string} id */
@@ -511,12 +596,19 @@ export class CozyWorld{
  }
  audit(){let meshes=0,invalid=0;this.scene.traverse(node=>{if(node instanceof THREE.Mesh&&node!==this.sky.mesh){meshes++;if(!node.userData.glbAsset)invalid++;}});this.host.dataset.meshes=String(meshes);this.host.dataset.nonGlbMeshes=String(invalid);this.host.dataset.materialClones=String(this.ownedMaterials.size);}
  /** @param {number} now */
- animate(now){if(this.disposed)return;const elapsed=now-(this.lastTime||now),delta=Math.min(elapsed/1000,.05);this.lastTime=now;if(!document.hidden&&elapsed>0&&elapsed<1000){this.frameSamples.push(elapsed);if(this.frameSamples.length>180)this.frameSamples.shift();}this.advanceCameraTransition(now);this.controls.update();this.constrainCamera();const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;for(const entry of this.animals.values()){if(!reduce)for(const mixer of entry.mixers)mixer.update(delta);if(!reduce){const phase=(now/1000+entry.index*7)%45,override=entry.override&&now<entry.override.until?entry.override.clip:null,activity=override||(entry.model==='fish'?'swim':phase>34&&entry.actions.has('rest')?'rest':phase>22&&phase<28?'walk':entry.baseActivity);this.setAnimalAction(entry,activity);this.placeAnimal(entry,now/1000);}}if(!reduce){const time=now/1000;for(const batch of this.cropBatches){const transforms=batch.userData.transforms;for(let i=0;i<transforms.length;i++){this.windRotation.makeRotationZ(Math.sin(time*1.1+transforms[i].phase)*.012);this.windMatrix.copy(transforms[i].matrix).multiply(this.windRotation).multiply(batch.userData.local);batch.setMatrixAt(i,this.windMatrix);}batch.instanceMatrix.needsUpdate=true;}for(const group of this.entities.values()){const plants=group.getObjectByName('crop_instance');if(plants)plants.rotation.z=Math.sin(time*1.1+group.position.x)*.012;const aerator=group.getObjectByName('aerator_rotor');if(aerator&&group.userData.aeratorOn)aerator.rotation.x=time*2.2;const water=group.getObjectByName('water_surface');water?.traverse(node=>{if(node instanceof THREE.Mesh){for(const mat of Array.isArray(node.material)?node.material:[node.material])if(mat instanceof THREE.MeshStandardMaterial&&mat.normalMap)mat.normalMap.offset.set(Math.sin(time*.12)*.035,time*.006%1);}});}}
+ animate(now){if(this.disposed)return;const elapsed=now-(this.lastTime||now),delta=Math.min(elapsed/1000,.05);this.lastTime=now;if(!document.hidden&&elapsed>0&&elapsed<1000){this.frameSamples.push(elapsed);if(this.frameSamples.length>180)this.frameSamples.shift();}this.advanceCameraTransition(now);this.controls.update();this.constrainCamera();const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;for(const entry of this.animals.values()){if(!reduce)for(const mixer of entry.mixers)mixer.update(delta);if(!reduce)this.placeAnimal(entry,now/1000);}if(!reduce){const time=now/1000;for(const batch of this.cropBatches){const transforms=batch.userData.transforms;for(let i=0;i<transforms.length;i++){this.windRotation.makeRotationZ(Math.sin(time*1.1+transforms[i].phase)*.012+Math.sin(time*15)*.066*(this.life?.events.some(event=>event.id===transforms[i].id&&time-event.start<.58)?1:0));this.windMatrix.copy(transforms[i].matrix).multiply(this.windRotation).multiply(batch.userData.local);batch.setMatrixAt(i,this.windMatrix);}batch.instanceMatrix.needsUpdate=true;}for(const group of this.entities.values()){const plants=group.getObjectByName('crop_instance');if(plants)plants.rotation.z=Math.sin(time*1.1+group.position.x)*.012;const aerator=group.getObjectByName('aerator_rotor');if(aerator&&group.userData.aeratorOn)aerator.rotation.x=time*2.2;const water=group.getObjectByName('water_surface');water?.traverse(node=>{if(node instanceof THREE.Mesh){for(const mat of Array.isArray(node.material)?node.material:[node.material])if(mat instanceof THREE.MeshStandardMaterial&&mat.normalMap)mat.normalMap.offset.set(Math.sin(time*.12)*.035,time*.006%1);}});}}
   if(!document.hidden){
    const sceneryDelta=Math.min(elapsed/1000,.24);
    this.farmActivity?.update(sceneryDelta,reduce);
    this.farmTraffic?.update(sceneryDelta,reduce);
    this.farmPower?.update(sceneryDelta,reduce);
+   this.life?.update(now/1000,reduce);
+   this.updateLighting(reduce?1:1-Math.exp(-delta*3.6));
+   if(!this.interiorId){
+    const active=this.items.get(this.selected);
+    this.fill.visible=!!active&&this.lighting.night;
+    if(this.fill.visible)this.fill.position.set(active.x,2.3,active.z);
+   }
    this.renderer.render(this.scene,this.camera);
   }
   if(Math.floor(now/1000)!==Math.floor((now-elapsed)/1000)){this.host.dataset.triangles=String(this.renderer.info.render.triangles);this.host.dataset.drawCalls=String(this.renderer.info.render.calls);this.host.dataset.geometries=String(this.renderer.info.memory.geometries);this.host.dataset.textures=String(this.renderer.info.memory.textures);const sorted=[...this.frameSamples].sort((a,b)=>a-b);this.host.dataset.frameMedianMs=sorted.length?sorted[Math.floor(sorted.length/2)].toFixed(2):'0';this.host.dataset.frameP95Ms=sorted.length?sorted[Math.floor(sorted.length*.95)].toFixed(2):'0';this.host.dataset.animationStates=JSON.stringify([...this.animals.values()].reduce((counts,entry)=>{counts[entry.active]=(counts[entry.active]||0)+1;return counts;},/** @type {Record<string,number>} */({})));this.host.dataset.animalModels=String(this.animals.size);let lodNear=0,lodFar=0;this.scene.traverse(node=>{if(node instanceof THREE.LOD){if(node.getCurrentLevel()===0)lodNear++;else lodFar++;}});this.host.dataset.lodNear=String(lodNear);this.host.dataset.lodFar=String(lodFar);this.host.dataset.camera=JSON.stringify({x:+this.camera.position.x.toFixed(2),y:+this.camera.position.y.toFixed(2),z:+this.camera.position.z.toFixed(2)});this.host.dataset.cameraState=JSON.stringify(this.cameraSnapshot());}
@@ -524,5 +616,5 @@ export class CozyWorld{
  }
  /** @param {any} model */
  releaseModel(model){const geometries=new Set(),materials=new Set(),textures=new Set();model.scene.traverse((/** @type {any} */node)=>{if(node.isMesh){geometries.add(node.geometry);for(const mat of Array.isArray(node.material)?node.material:[node.material]){materials.add(mat);for(const value of Object.values(mat))if(value instanceof THREE.Texture)textures.add(value);}}});for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures){t.source?.data?.close?.();t.dispose();}}
- dispose(){if(this.disposed)return;this.flushCameraPreference();this.cameraPreferenceReady=false;window.clearTimeout(this.cameraSaveTimer);this.disposed=true;cancelAnimationFrame(this.frame);this.abort.abort();this.resizeObserver.disconnect();this.controls.dispose();this.sky.dispose();this.farmActivity?.dispose();this.farmTraffic?.dispose();this.farmPower?.dispose();for(const id of this.animals.keys())this.removeAnimal(id);for(const mat of this.ownedMaterials)mat.dispose();this.ownedMaterials.clear();for(const model of this.models.values())this.releaseModel(model);this.models.clear();this.entities.clear();this.items.clear();this.history=[];this.scene.traverse(node=>{if(node instanceof THREE.InstancedMesh)node.dispose();});this.cropBatches=[];this.landscape.clear();this.landMarkers?.clear();this.ghost=null;this.scene.clear();this.renderer.dispose();this.renderer.domElement.remove();}
+ dispose(){if(this.disposed)return;this.flushCameraPreference();this.cameraPreferenceReady=false;window.clearTimeout(this.cameraSaveTimer);this.disposed=true;this.modelQueue?.dispose();cancelAnimationFrame(this.frame);this.abort.abort();this.resizeObserver.disconnect();this.controls.dispose();this.sky.dispose();this.groundDetails?.dispose();this.life?.dispose();this.farmActivity?.dispose();this.farmTraffic?.dispose();this.farmPower?.dispose();for(const id of this.animals.keys())this.removeAnimal(id);for(const mat of this.ownedMaterials)mat.dispose();this.ownedMaterials.clear();for(const model of this.models.values())this.releaseModel(model);this.models.clear();this.entities.clear();this.items.clear();this.history=[];this.scene.traverse(node=>{if(node instanceof THREE.InstancedMesh)node.dispose();});this.cropBatches=[];this.landscape.clear();this.landMarkers?.clear();this.ghost=null;this.scene.clear();this.renderer.dispose();this.renderer.domElement.remove();}
 }

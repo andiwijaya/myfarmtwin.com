@@ -9,7 +9,7 @@ function limbPart(source,cut,lower){
  for(const[name,values]of Object.entries(arrays))out.setAttribute(name,new Float32BufferAttribute(values,source.getAttribute(name).itemSize));out.setIndex(indices);return out;
 }
 export function extendCowPoses(created){
- const{root,animations}=created,neck=new Group();neck.name='neck';neck.position.set(.55,1.1,0);root.add(neck);root.updateMatrixWorld(true);
+ const{root,animations}=created,neck=new Group();neck.name='neck';neck.position.set(.53,1.13,0);root.add(neck);root.updateMatrixWorld(true);
  for(const name of ['rising_neck','throat_dewlap','head','woven_collar','collar_buckle','ear_tag']){const o=root.getObjectByName(name);if(o)neck.attach(o);}
  for(const label of ['front_left','front_right','rear_left','rear_right']){
   const leg=root.getObjectByName('leg_'+label),limb=leg.getObjectByName('sculpted_limb_'+label),rear=label.startsWith('rear'),kx=rear?-.12:0,upper=limbPart(limb.geometry,-.29,false),lowerGeo=limbPart(limb.geometry,-.29,true);lowerGeo.translate(-kx,.29,0);limb.geometry=upper;limb.name='upper_limb_'+label;
@@ -18,7 +18,10 @@ export function extendCowPoses(created){
   for(const child of [...leg.children])if(child.name.startsWith('cloven_hoof_'))foot.attach(child);else if(child.name.startsWith('dewclaw_'))lower.attach(child);
  }
  const rot=(node,angles,times)=>({node,path:'rotation',times,values:angles.flatMap(a=>new Quaternion().setFromAxisAngle(new Vector3(0,0,1),a).toArray())});
- const eat=animations.find(a=>a.name==='eat');eat.tracks=[rot('neck',[0,-.88,-.82,-.88,0],[0,1,2,3,4]),rot('head',[0,-.25,-.29,-.25,0],[0,1,2,3,4])];
+ const eat=animations.find(a=>a.name==='eat');
+ eat.tracks=[rot('neck',[0,-.916,-.89,-.916,-.895,-.916,0],[0,.83,1.2,1.54,1.98,2.36,3.2]),
+  rot('head',[0,-.235,-.196,-.235,-.185,-.235,0],[0,.83,1.2,1.54,1.98,2.36,3.2]),
+  {...eat.tracks.find(t=>t.node==='tail'),times:[0,1.6,3.2]}];
  animations.push({name:'drink',tracks:[rot('neck',[0,-.92,-.88,-.92,-.88,0],[0,.8,1.2,1.6,2.2,3]),rot('head',[0,-.2,-.23,-.2,-.18,0],[0,.8,1.2,1.6,2.2,3])]},
   {name:'rest',tracks:[...['front_left','front_right','rear_left','rear_right'].flatMap(label=>{const rear=label.startsWith('rear'),upper=rear?1.3:-1.25,lower=rear?-3.2:2.5;return[rot('leg_'+label,[0,upper,upper,0],[0,1,5,6]),rot('lower_'+label,[0,lower,lower,0],[0,1,5,6]),rot('foot_'+label,[0,-upper-lower,-upper-lower,0],[0,1,5,6])];}),rot('neck',[0,-.12,-.12,0],[0,1,5,6])]});
  groundRest(root,animations);return created;
