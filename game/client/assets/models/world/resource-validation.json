@@ -9,7 +9,7 @@
   },
   "logicalAssets": 22,
   "files": 27,
-  "bytes": 22075836,
+  "bytes": 22074836,
   "results": [
     {
       "id": "terrain",
@@ -508,9 +508,9 @@
     },
     {
       "id": "cow",
-      "sha256": "177048051f657618320571a270993026f3872f2de6e68077b080a6f5a296cae2",
-      "bytes": 418852,
-      "nodes": 54,
+      "sha256": "3df2016c4d77c98c15eba0441cf1e7d70aad7d5c34502f98d99b47e525c2df40",
+      "bytes": 417852,
+      "nodes": 53,
       "meshes": 35,
       "images": 1,
       "normalMaps": 0,
@@ -518,7 +518,6 @@
         "idle",
         "walk",
         "eat",
-        "drink",
         "drink",
         "rest"
       ],
