@@ -538,6 +538,15 @@ export class FarmActivity{
   this.assigned.add(worker);
   return this.requests.splice(index,1)[0];
  }
+ /** @param {string} id */
+ welcome(id){
+  const worker=this.workers.find(w=>w.node.visible&&w.job?.mode!=='water'&&!w.atDoor);
+  const site=this.jobs.sites.find(s=>s.id===id);
+  if(!site||!worker||this.mealRun||!this.daylight)return;
+  put(worker.node,site.approach);face(worker.node,site.facing);
+  worker.job={site,mode:'tend'};equip(worker,'none');
+  this.hold(worker,4.3,'choose','tend');
+ }
  dispatch(){
   if(!this.daylight||!this.requests.length)return;
   const job=this.requests[0];

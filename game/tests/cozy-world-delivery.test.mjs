@@ -22,20 +22,21 @@ test('delivered full-world entry and recovery share an exact receipt without a l
 test('the delivered game places the pause control on the map and manual advances in the menu',async()=>{
  const html=await readFile('dist/play/index.html','utf8');
  assert.equal([...html.matchAll(/\bid="pause"/g)].length,1);
- assert.ok(/<div class="world-viewport">\s*<div id="world"[^>]*><\/div>\s*<button id="pause"[^>]*>/.test(html));
+ assert.match(html,/<div class="quick-bar">[\s\S]*?id="farm-time"[\s\S]*?id="farm-cash"[\s\S]*?<button id="pause"[^>]*>[^<]*<\/button>\s*<\/div>\s*<div class="world-viewport">/);
+ for(const id of ['quick-map','dock-garden','dock-animals','dock-market','dock-build','dock-home','dock-village','open-album'])assert.equal(html.split('id="'+id+'"').length,2);
  const clock=html.match(/<section class="clock">([\s\S]*?)<\/section>/)?.[1];
  assert.match(clock??'',/<button id="advance">[^<]+<\/button>\s*<button id="advance-day">[^<]+<\/button>/);
 });
 
 test('every shipped world GLB including far LODs matches its authored manifest and source bytes',async()=>{
  const manifest=JSON.parse(await readFile('game/client/assets/models/world-manifest.json','utf8'));
- for(const name of ['terrain','bed','crops','barn','cow','coop','chicken','goatShelter','goat','goatKid','pond','fish','market','house','windPump','workerMan','workerWoman','infrastructure','props','vegetation','path','fence'])assert.ok(manifest.assets[name],name);
+ for(const name of ['village','terrain','bed','crops','barn','cow','coop','chicken','goatShelter','goat','goatKid','pond','fish','market','house','windPump','workerMan','workerWoman','infrastructure','props','vegetation','path','fence'])assert.ok(manifest.assets[name],name);
  let files=0;for(const asset of Object.values(manifest.assets))for(const entry of [asset,asset.lod?.far].filter(Boolean)){
   assert.ok(/^\/play\/assets\/models\/(?:world|prototype)\/[\w-]+\.glb$/.test(entry.url));
   const bytes=await readFile('dist'+entry.url),source=await readFile('game/client'+entry.url.slice('/play'.length));
   assert.deepEqual(bytes,source,entry.url);assert.equal(sha(bytes),entry.sha256,entry.url);assert.equal(bytes.length,entry.bytes,entry.url);
   assert.equal(bytes.readUInt32LE(0),0x46546c67);assert.equal(bytes.readUInt32LE(4),2);assert.equal(bytes.readUInt32LE(8),bytes.length);files++;
- }assert.equal(files,27);
+ }assert.equal(files,29);
 });
 
 test('the shared terrain including the paddy fields and mountain ridges is in the delivery receipt',async()=>{

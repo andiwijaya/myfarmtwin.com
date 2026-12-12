@@ -5,12 +5,58 @@
   "determinism": {
     "checked": true,
     "manifestByteIdentical": true,
-    "assetsCompared": 27
+    "assetsCompared": 29
   },
-  "logicalAssets": 22,
-  "files": 27,
-  "bytes": 22074836,
+  "logicalAssets": 23,
+  "files": 29,
+  "bytes": 27771400,
   "results": [
+    {
+      "id": "village",
+      "sha256": "32cb63c18f5518e043ea365261d96b3469e269604c40698776eb3d3c98b4d6ba",
+      "bytes": 3893280,
+      "nodes": 452,
+      "meshes": 200,
+      "images": 11,
+      "normalMaps": 5,
+      "animations": [],
+      "bounds": {
+        "min": [
+          -2.221273183822632,
+          -0.089,
+          -1.9299999475479126
+        ],
+        "max": [
+          2.221273183822632,
+          4.025857448577881,
+          1.9299999475479126
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "villageFar",
+      "sha256": "6a384bf05e3004b71675cc120d682fb0f7aa487845b31c7b80b15c0834323f1c",
+      "bytes": 1799320,
+      "nodes": 407,
+      "meshes": 168,
+      "images": 11,
+      "normalMaps": 5,
+      "animations": [],
+      "bounds": {
+        "min": [
+          -2.221273183822632,
+          -0.089,
+          -1.9299999475479126
+        ],
+        "max": [
+          2.221273183822632,
+          3.942294120788574,
+          1.9299999475479126
+        ]
+      },
+      "passed": true
+    },
     {
       "id": "terrain",
       "sha256": "7eae3026c4ed2d9a16454f03cd412e43da955776eb84a453f3ec8f1876f9af08",
@@ -583,23 +629,23 @@
     },
     {
       "id": "props",
-      "sha256": "61c882711a0515c153e25aa375f486285bd4792a60344556ecfee70479665835",
-      "bytes": 526040,
-      "nodes": 22,
-      "meshes": 13,
+      "sha256": "9a2bbf6311ab725f9d23245e713f874b3048c7ea094814b678fbeda8dfee2a33",
+      "bytes": 530004,
+      "nodes": 24,
+      "meshes": 14,
       "images": 3,
       "normalMaps": 0,
       "animations": [],
       "bounds": {
         "min": [
           -1.100000023841858,
-          -0.20218439102172853,
-          -0.5209734439849854
+          -1,
+          -0.9898214340209961
         ],
         "max": [
           1.100000023841858,
-          0.78104168176651,
-          0.607393205165863
+          1,
+          0.9898214340209961
         ]
       },
       "passed": true

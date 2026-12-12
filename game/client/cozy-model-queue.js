@@ -1,3 +1,4 @@
+import {newKinds} from './cozy-catalog.js';
 // The marketplace, workers, road, staff lodge and power station are visible
 // from an empty farm. An unowned animal facility is never required for those.
 const enclosures = new Map([
@@ -6,6 +7,7 @@ const enclosures = new Map([
  ['pond',['pond','fish']],
  ['goatShelter',['goatShelter','goat','goatKid']]
 ]);
+for(const kind of newKinds)enclosures.set(kind,['village']);
 const optional = new Set([...enclosures.values()].flat());
 
 /** @param {Record<string,any>} catalog @param {string[]} owned */

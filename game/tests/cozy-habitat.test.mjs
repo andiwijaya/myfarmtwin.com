@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Object3D,Vector3,AnimationClip,AnimationMixer,QuaternionKeyframeTrack,VectorKeyframeTrack,Group,PerspectiveCamera} from 'three';
 import {animalPose,farmPose,penSlot} from '../client/cozy-habitat.js';
+import {createProps} from '../../tools/art/glb-prototype-models.mjs';
 import {FarmLife} from '../client/cozy-life.js';
 import {levels} from '../client/cozy-audio.js';
 
@@ -106,8 +107,9 @@ for(const [species,tip,threshold] of [['chicken',[.138,-.026,0],.015],['goat',[.
  });
 }
 test('effects are bounded and release their two instance pools, mute and levels are local',()=>{
- const world={scene:new Group(),camera:new PerspectiveCamera(),items:new Map(),entities:new Map(),animals:new Map(),quality:'balanced'};
+ const world={models:new Map([['props',{scene:createProps()}]]),manifest:{assets:{props:{url:'props.glb'}}},scene:new Group(),camera:new PerspectiveCamera(),items:new Map(),entities:new Map(),animals:new Map(),quality:'balanced'};
  const life=new FarmLife(world);
+ assert.ok(life.tools.every(m=>m.userData.glbAsset==='props.glb'&&m.geometry.index));
  for(let i=0;i<100;i++)world.items.set(i,{id:i,x:0,z:0,rotation:0});
  for(let i=0;i<25;i++)life.celebrate('water',[...world.items.keys()]);
  assert.equal(life.events.length,32);

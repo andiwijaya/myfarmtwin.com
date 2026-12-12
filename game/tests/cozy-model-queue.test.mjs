@@ -6,14 +6,16 @@ import {initialModels,facilityModels,ModelQueue} from '../client/cozy-model-queu
 const {assets}=JSON.parse(readFileSync(new URL('../client/assets/models/world-manifest.json',import.meta.url),'utf8'));
 test('fresh and returning farms request only relevant facilities on entry',()=>{
  const fresh=initialModels(assets,[]);
- for(const kind of ['barn','coop','goatShelter','pond']){
+ assert.deepEqual(facilityModels('warung'),['village']);
+ assert.ok(!initialModels(assets,['barn','coop','goatShelter','pond']).includes('village'));
+ for(const kind of ['barn','coop','goatShelter','pond','warung']){
   for(const key of facilityModels(kind)){
    assert.ok(!fresh.includes(key));
    assert.ok(initialModels(assets,[kind]).includes(key));
   }
  }
  for(const key of ['terrain','bed','crops','market','house','workerWoman','workerMan','infrastructure'])assert.ok(fresh.includes(key));
- assert.deepEqual(initialModels(assets,['barn','coop','goatShelter','pond']),Object.keys(assets));
+ assert.deepEqual(initialModels(assets,['barn','coop','goatShelter','pond','warung']),Object.keys(assets));
 });
 test('model batches share three slots, deduplicate variants and retry a failed download',async()=>{
  let active=0,max=0,fail=true;

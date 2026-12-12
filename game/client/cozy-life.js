@@ -1,4 +1,4 @@
-import {Color,DynamicDrawUsage,IcosahedronGeometry,InstancedMesh,MeshBasicMaterial,MeshStandardMaterial,Object3D,RingGeometry} from 'three';
+import {Color,DynamicDrawUsage,InstancedMesh,MeshBasicMaterial,MeshStandardMaterial,Object3D} from 'three';
 import {farmPose} from './cozy-habitat.js';
 /** @typedef {{id:string,kind:string,rotation:number,x:number,z:number}} Site */
 /** @typedef {{id:string,type:string,start:number}} Motion */
@@ -10,11 +10,12 @@ export class FarmLife{
  /** @param {any} world */
  constructor(world){
   this.world=world;
-  this.parts=new InstancedMesh(new IcosahedronGeometry(1,0),new MeshStandardMaterial({roughness:.84,flatShading:true}),480);
-  this.ripples=new InstancedMesh(new RingGeometry(.89,1,22).rotateX(-Math.PI/2),new MeshBasicMaterial({transparent:true,opacity:.6,depthWrite:false}),64);
+  const props=world.models.get('props').scene;
+  this.parts=new InstancedMesh(props.getObjectByName('droplet_template').geometry.clone(),new MeshStandardMaterial({roughness:.84,flatShading:true}),480);
+  this.ripples=new InstancedMesh(props.getObjectByName('ripple_template').geometry.clone(),new MeshBasicMaterial({transparent:true,opacity:.6,depthWrite:false}),64);
   this.tools=[this.parts,this.ripples];
   for(const mesh of this.tools){
-   mesh.count=0;mesh.instanceMatrix.setUsage(DynamicDrawUsage);mesh.frustumCulled=false;world.scene.add(mesh);
+   mesh.userData.glbAsset=world.manifest.assets.props.url;mesh.count=0;mesh.instanceMatrix.setUsage(DynamicDrawUsage);mesh.frustumCulled=false;world.scene.add(mesh);
   }
   this.scratch=new Object3D();this.color=new Color();
   /** @type {Motion[]} */this.events=[];
@@ -96,6 +97,7 @@ export class FarmLife{
    }
    if(!this.world.interiorId)this.wildlife(t,night,light);
   }
+  this.world.hamlet?.animate(t,reduce);
   if(this.market){
    const tr=this.world.farmTraffic,loading=tr?.phase==='loading';
    const handoff=loading?1-Math.abs(tr.wait/2.05-1):0;

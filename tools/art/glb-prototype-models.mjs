@@ -1,4 +1,4 @@
-import {Group,Mesh,MeshStandardMaterial,PlaneGeometry,BoxGeometry,SphereGeometry,CylinderGeometry,ConeGeometry,BufferGeometry,Float32BufferAttribute,Vector3,Quaternion,CatmullRomCurve3,TubeGeometry,LatheGeometry,Vector2,DoubleSide} from 'three';
+import {Group,Mesh,MeshStandardMaterial,RingGeometry,PlaneGeometry,BoxGeometry,SphereGeometry,CylinderGeometry,ConeGeometry,BufferGeometry,Float32BufferAttribute,Vector3,Quaternion,CatmullRomCurve3,TubeGeometry,LatheGeometry,Vector2,DoubleSide} from 'three';
 import {png} from './glb-prototype-export.mjs';
 
 // Original authoring source: metric Y-up models, authored independently from
@@ -204,6 +204,9 @@ export function createFence(){const root=new Group();root.name='fence';root.user
 export function createPath(){const root=new Group();root.name='path';root.userData={footprint:[2,2]};box(root,'compacted_soil_path',materials.soil,0,.007,0,2,.014,2);for(let i=0;i<12;i++){const a=i*2.4,r=.25+(i%4)*.16;round(root,'small_path_stone',materials.concrete,Math.cos(a)*r,.019,Math.sin(a)*r,.035+(i%3)*.01,.018,.03);}for(let i=0;i<14;i++){const s=i%2?1:-1;round(root,'broken_verge',materials.soil,s*(.98+Math.sin(i*1.8)*.046),.006,-.92+(i%7)*.304,.073+.026*(i%3),.012,.19);}return root;}
 export function createProps(){
  const root=new Group();root.name='prop_templates';trough(root,'feed_trough');trough(root,'water_trough',0,0,true);pail(root,'milk_pail');
+ const effects=new Group();effects.name='farm_effects';root.add(effects);
+ mesh(effects,'droplet_template',new SphereGeometry(1,6,4),materials.soil);
+ mesh(effects,'ripple_template',new RingGeometry(.89,1,22).rotateX(-Math.PI/2),materials.soil);
  // Flat GLB receiver, instanced for soil contact and worn entrance masks.
  const patch=new PlaneGeometry(1,1);patch.rotateX(-Math.PI/2);
  const contact=new Group();contact.name='ground_mask';root.add(contact);
