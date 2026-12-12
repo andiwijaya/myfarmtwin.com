@@ -596,3 +596,8 @@
  .top-actions .language select{width:42px;padding-inline:5px}
  .play-guide-link{font-size:11px}
 }
+.irrigation-settings{display:grid;gap:.6rem;padding:.8rem 0}
+.irrigation-settings label{display:flex;align-items:center;gap:.45rem;min-height:44px}
+.irrigation-settings input[type=number]{width:5.5rem;min-height:44px;margin-left:auto;border:1px solid #819c83;border-radius:10px;padding:0 .5rem}
+.irrigation-settings input[type=checkbox]{width:1.4rem;height:1.4rem;accent-color:#29674d}
+#world[data-saving=true]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffd978;z-index:3;pointer-events:none}

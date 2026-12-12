@@ -59,7 +59,7 @@ function nativeCheckpointStore(native, cache, restoreReceipts = true) {
         try {
           const saved = /** @type {FarmCheckpoint|null} */ (await cache.read());
           cacheRevision = saved?.revision ?? null;
-          if (restoreReceipts && saved && native.raw !== null && JSON.stringify(saved.state) === native.raw) current = saved;
+          if (restoreReceipts && saved && native.raw !== null && saved.state.version === native.state.version && JSON.stringify(saved.state) === native.raw) current = saved;
         } catch {
           cache = null;
         }
@@ -231,7 +231,7 @@ export async function openCozyCommonEngine(checkpoints, {native} = {}) {
     move(id, {x,z,rotation}) { return command('move', {id,transform:{x,z,rotation}}); },
     /** @param {any} candidate */
     previewPlacement(candidate) { return placementIssue(state, candidate); },
-    exportBundle() { return native?.exportBundle() ?? JSON.stringify({format:'MyFarmTwinCozyBackup',version:2,state}); },
+    exportBundle() { return native?.exportBundle() ?? JSON.stringify({format:'MyFarmTwinCozyBackup',version:state.version,state}); },
     exportLegacy() { return native?.exportLegacy() ?? ''; },
     /** @param {string} raw */
     importBundle(raw) { return native ? replaceProgress(() => native.importBundle(raw)) : failed('saveUnavailable'); },

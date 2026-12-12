@@ -6,7 +6,7 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 
 test('delivered full-world entry and recovery share an exact receipt without a legacy renderer graph',async()=>{
  const receipt=JSON.parse(await readFile('dist/play/build-info.json','utf8'));
- assert.equal(receipt.kind,'myfarmtwin-cozy-world-v2');assert.equal(receipt.legacyVisibleModules,false);assert.equal(receipt.saveVersion,2);
+ assert.equal(receipt.kind,'myfarmtwin-cozy-world-v2');assert.equal(receipt.legacyVisibleModules,false);assert.equal(receipt.saveVersion,3);
  assert.deepEqual(receipt.areas,['garden','chicken','goat','cow','fish','market','house']);
  for(const path of ['dist/play/index.html','dist/play/glb/index.html','dist/play/cozy/index.html'])assert.equal(sha(await readFile(path)),receipt.htmlSha256,path);
  const html=await readFile('dist/play/index.html','utf8');assert.ok(html.includes('/play/cozy/'+receipt.entry));assert.ok(!html.includes('world-loader'));
