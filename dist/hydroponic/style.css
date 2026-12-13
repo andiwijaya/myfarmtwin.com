@@ -189,7 +189,7 @@ body[data-print-preview] .print-sheet{display:block;width:min(100% - 1.4rem,850p
   .planner-page #site-app,.skip{display:none!important}
   .print-sheet:empty{display:none!important}
   .print-sheet,body[data-print-preview] .print-sheet{display:block!important;margin:0;padding:0;width:auto;border:0;border-radius:0;color:#111}
-  .print-sheet h1{font-size:20pt}.print-sheet h2{font-size:13pt;break-after:avoid}
+  .print-sheet h2{font-size:13pt;break-after:avoid}.print-sheet .print-heading{font-size:20pt}
   .print-sheet .small{font-size:8.5pt}
   .print-views{grid-template-columns:1.03fr .97fr;gap:5mm;break-inside:avoid}
   .print-views svg{width:100%;max-height:77mm}
@@ -221,3 +221,40 @@ body[data-print-preview] .print-sheet{display:block;width:min(100% - 1.4rem,850p
   .filter-card{break-inside:avoid;border:0;padding:1mm 0;margin-bottom:3mm}
   .filter-section-svg{height:52mm}
 }
+
+/* Shared inspection controls stay outside the render surface. */
+.nft-intro{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:clamp(1rem,3vw,3rem);margin:2rem 0}
+.nft-intro h1{font-size:clamp(2rem,4vw,3.55rem);line-height:1.06;letter-spacing:-.04em;margin:.6rem 0}
+.nft-panel{padding:clamp(.6rem,1.6vw,1.2rem);min-width:0}
+#model-view{background:#e6ebe8;border-radius:14px;overflow:hidden}
+#nft-cover{display:block;width:100%;height:clamp(290px,38vw,440px);object-fit:contain;background:#f2f6ed}
+#open-nft{margin-top:1rem}
+.scene-tools,[data-camera-tools]{margin-top:.75rem}
+.scene-tools p,.scene-tools small{display:block;font-size:.89rem;color:#39534b;line-height:1.45;margin:.65rem 0}
+.camera-row,.focus-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.focus-row button,.camera-key{display:inline-flex;justify-content:center;align-items:center;font:inherit;font-size:.88rem;font-weight:650;color:#184538;background:#fff;border:1px solid #aac1b6;border-radius:10px;padding:.48rem .7rem;min-width:44px;min-height:44px;cursor:pointer}
+.camera-key{background:#f0f5f1;border-color:transparent}
+.camera-key:nth-child(-n+4){font-size:1.14rem}
+.focus-row button:hover,.camera-key:hover{background:#dcefe2}
+.focus-row button[aria-pressed=true],.camera-key[aria-pressed=true]{background:#164c3d;color:#fff}
+:where(button,a,input,select,canvas,summary):focus-visible{outline:3px solid #ac5512;outline-offset:3px}
+canvas:focus-visible{outline-offset:-4px}
+@media(max-width:850px){.nft-intro{grid-template-columns:100%;margin:1rem 0}.nft-intro .lead{font-size:1rem}.nft-intro .actions{gap:6px}.nft-intro .button{font-size:.9rem;padding:.55rem .7rem}}
+[hidden]{display:none!important}
+@media print{.scene-tools,[data-camera-tools],.nft-panel,.focus-row{display:none!important}}
+
+.aq-route{gap:.25rem}
+.circuit{background:transparent;color:inherit;font:inherit;border:1px solid transparent;width:100%;min-height:44px;text-align:left;padding:.55rem .7rem;border-radius:12px;cursor:pointer}
+.circuit:hover,.circuit[aria-pressed=true]{background:#e6f2eb;border-color:#4e8474}
+.circuit[aria-pressed=true] strong::after{content:" · Aktif";font-size:.81em;color:#115241}
+.circuit span{color:#344c43}
+#aqua-step:empty{display:none}
+.pond-page tr[aria-current=true],tr[data-basin-row][aria-current=true]{background:#dbf1df;color:#153e32}
+tr[data-basin-row][aria-current=true] th::after{content:" · Dipilih";font-size:.86em}
+
+figure.field-note{background:#fff8e9;border:1px solid #e6dac0;border-radius:18px;display:flex;align-items:center;gap:clamp(1rem,3vw,2.5rem);overflow:hidden;margin:1rem auto;max-width:1040px;min-width:0}
+figure.field-note img,.pond-guide figure.field-note img{display:block;width:52%;height:auto;border:0;border-radius:0;min-width:0}
+figure.field-note figcaption{margin:0;padding:1rem 1.6rem 1rem 0;color:#384c3c;font:500 1rem/1.58 system-ui,sans-serif}
+.field-note strong{display:block;font-size:.77rem;text-transform:uppercase;letter-spacing:.12em;color:#80501d;margin-bottom:.5rem}
+@media(max-width:680px){figure.field-note{flex-direction:column;gap:0}figure.field-note img,.pond-guide figure.field-note img{width:100%}figure.field-note figcaption{padding:1rem 1.2rem}}
+@media print{figure.field-note{display:none!important}}

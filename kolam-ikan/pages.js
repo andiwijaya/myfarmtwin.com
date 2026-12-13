@@ -1,3 +1,4 @@
+import {artUrl, card, illustration} from '../hydroponic/editorial.js';
 import {page} from '../hydroponic/pages.js';
 
 const designId = 'kolam-bertingkat-1x2';
@@ -17,24 +18,24 @@ const oaseHead = 'https://www.oase.com/en-US/pond-and-water-garden/how-to-guides
 const oaseSet = 'https://www.oase.com/en/pond-and-water-garden/filtoclear-set-5000-oc-int';
 const pondFlow = 'https://www.aquascapeinc.com/pond-pumps';
 
-function sharePond(name, label) {
-  return `<button type="button" class="design-share" aria-haspopup="dialog" aria-label="${label}" data-share-path="${pondArticlePath}" data-share-title="${name}">${label}</button>`;
+function sharePond(name, label, caption=label) {
+  return `<button type="button" class="design-share" aria-haspopup="dialog" aria-label="${label}" data-share-path="${pondArticlePath}" data-share-title="${name}">${caption}</button>`;
 }
 
 export function pondHome(english) {
   const name = english ? 'Three-Tier Fish Pond' : 'Desain Kolam Ikan 3 Tingkat';
-  const label = english ? '1 × 2 m main pond · 3D animation and build guide (ID)' : 'Kolam utama 1 × 2 m · Animasi 3D, denah, dan pompa';
-  return `<li><a class="home-food-tile" href="${pondArticlePath}?from=home" hreflang="id" data-hydro-event="food_example_click" data-hydro-id="${designId}" data-hydro-source="home"><img src="${thumbnail}" width="104" height="82" alt="" loading="lazy" decoding="async"><span><b>${name}</b><small>${label}</small></span></a>${sharePond(name, english ? 'Share pond guide' : 'Bagikan panduan kolam')}</li>`;
+  const label = english ? '1 × 2 m main pond · 1,320 L total (ID)' : 'Bak utama 1 × 2 m · Total 1.320 L';
+  return `<li><a class="home-food-tile" href="${pondArticlePath}?from=home" hreflang="id" data-hydro-event="food_example_click" data-hydro-id="${designId}" data-hydro-source="home">${card('kolam')}<span><b>${name}</b><small>${label}</small><em>${english?'See water flow':'Lihat aliran'} ↗</em></span></a>${sharePond(name, english ? 'Share pond guide' : 'Bagikan panduan kolam',english?'Share':'Bagikan')}</li>`;
 }
 
 export function pondArticlePage(assetVersion) {
-  return page({title, description, path: pondArticlePath, image: cover, assetVersion, sharing: true,
+  return page({title, description, path: pondArticlePath, image:artUrl('kolam',768), assetVersion, sharing: true,
     entryPath: '/kolam-ikan/article-analytics.js', cssPath: '/kolam-ikan/article.css', bodyClass: 'pond-guide',
     navigation: '<a href="/id/#home-food-examples">Contoh desain</a><a href="#pompa-filter">Pompa dan filter</a>',
     footerNavigation: '<a href="/id/#home-food-examples">Contoh desain</a><a href="/hydroponic/desain/akuaponik-nila/">Akuaponik nila</a>',
     structuredData: {
       '@context': 'https://schema.org', '@type': 'Article', inLanguage: 'id', headline: title, description,
-      image: `${domain}${cover}`, mainEntityOfPage: `${domain}${pondArticlePath}`, datePublished: date,
+      image: domain+artUrl('kolam',768), mainEntityOfPage: `${domain}${pondArticlePath}`, datePublished: date,
       author: {'@type': 'Organization', name: 'MyFarmTwin', url: domain},
       publisher: {'@type': 'Organization', name: 'MyFarmTwin', url: domain}
     },
@@ -54,6 +55,7 @@ export function pondArticlePage(assetVersion) {
             <button id="pond-model-left" class="button" type="button">Putar kiri</button>
             <button id="pond-model-right" class="button" type="button">Putar kanan</button>
             <button id="pond-model-reset" class="button" type="button">Sudut awal</button>
+            <div data-camera-tools></div>
           </div>
         </div>
         <p id="pond-model-status" class="small" role="status"></p>
@@ -62,6 +64,10 @@ export function pondArticlePage(assetVersion) {
           <div id="pond-model-stage" class="pond-model-stage" hidden></div>
           <figcaption id="pond-model-caption" class="small">Render konsep kolam tiga tingkat dengan beton arang doff.</figcaption>
         </figure>
+        <div class="scene-tools" id="pond-focus" hidden>
+          <div class="focus-row"><button type="button" data-basin="all" aria-pressed="true">Semua bak</button><button type="button" data-basin="0">Utama</button><button type="button" data-basin="1">Tengah</button><button type="button" data-basin="2">Atas</button><button type="button" data-basin="side">Samping</button></div>
+          <p><a href="#denah">Lihat ukuran bak</a> · <a href="#pompa-filter">Pompa dan filter</a></p>
+        </div>
         <script type="module" src="/kolam-ikan/model-loader.js?v=${assetVersion}"></script>
       </section>
       <div class="actions"><a class="button primary" href="#denah">Lihat denah dan ukuran</a>${sharePond('Desain Kolam Ikan 3 Tingkat', 'Bagikan artikel')}</div>
@@ -72,9 +78,9 @@ export function pondArticlePage(assetVersion) {
         <div class="table-wrap"><table class="bill-table">
           <thead><tr><th scope="col">Bak</th><th scope="col">Lebar × panjang</th><th scope="col">Kedalaman air</th><th scope="col">Volume</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Utama</th><td>1 × 2 m</td><td>50 cm</td><td>1.000 L</td></tr>
-            <tr><th scope="row">Tengah</th><td>1 × 0,65 m</td><td>30 cm</td><td>195 L</td></tr>
-            <tr><th scope="row">Atas</th><td>1 × 0,50 m</td><td>25 cm</td><td>125 L</td></tr>
+            <tr data-basin-row="0"><th scope="row">Utama</th><td>1 × 2 m</td><td>50 cm</td><td>1.000 L</td></tr>
+            <tr data-basin-row="1"><th scope="row">Tengah</th><td>1 × 0,65 m</td><td>30 cm</td><td>195 L</td></tr>
+            <tr data-basin-row="2"><th scope="row">Atas</th><td>1 × 0,50 m</td><td>25 cm</td><td>125 L</td></tr>
           </tbody>
         </table></div>
         <p>Volume geometris air <strong>±1.320 liter</strong> pada elevasi operasi. Kolam utama menampung ikan. Bak tengah dan atas meneruskan aliran ke pancuran berikutnya. Jika ketiga bak dibuat sedalam 50 cm, volume geometris naik menjadi ±1.575 liter.</p>
@@ -92,6 +98,7 @@ export function pondArticlePage(assetVersion) {
 
       <section id="pompa-filter">
         <h2>Spek pompa, filter, dan pancuran</h2>
+        ${illustration('pancuran')}
         <p><strong>Skema sirkulasi</strong> · kolam utama → pompa → filter → bak atas → bak tengah → kolam utama. Taruh filter di sisi atau belakang sehingga media dan saluran cuci mudah dijangkau.</p>
         <ul>
           <li><strong>Pompa kolam untuk operasi kontinu.</strong> Targetkan debit aktual <strong>3.000–4.000 L/jam</strong> di bak atas, atau sekitar 2,3–3 kali volume sistem per jam. Beda tinggi statis dari permukaan bak utama ke ujung pipa suplai sekitar 0,6 m. Gunakan <strong>1,2–1,8 m total head</strong> sebagai perkiraan awal dengan pipa, belokan, dan filter. Pilih unit dari kurva pompa pada titik kerja tersebut, lalu ukur debit terpasang. <a href="${oaseHead}">Perhitungan total head OASE</a> · <a href="${pondFlow}">Panduan pemilihan pompa Aquascape</a></li>

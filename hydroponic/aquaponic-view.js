@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {daylight,grain,surface,rounded,plants,lettuce,cameraTools,netPot} from './studio.js';
+import {swimmer} from './swimmer.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {aquaponic as design} from './aquaponic-design.js';
 
@@ -22,17 +23,14 @@ export function createAquaponicView(host, onContextLoss) {
   orbit.minDistance = .7;
   orbit.maxDistance = 14;
   orbit.maxPolarAngle = Math.PI * .48;
-  scene.add(new THREE.HemisphereLight('#fffbee', '#78968b', 2.3));
-  const light = new THREE.DirectionalLight('#fff4dd', 2.0);
-  light.position.set(-2, 6, 3);
-  scene.add(light);
+  const light=daylight(scene,renderer,vec(1.8,.3,1.3),2.45);
 
   const materials = {
-    floor: mat('#bdcfc2'), rim: mat('#2b6f62'), bottom: mat('#b4d5c9'), rail: mat('#506e60'), trough: mat('#d7dcc9'),
-    cup: mat('#42584e'), media: mat('#725b3d'), feed: mat('#24857c', {transparent: true, opacity: .83}),
+    floor: surface('#c4c3b8',grain(6,4)), rim: mat('#2b6f62'), bottom: surface('#729790',grain(4)), rail: mat('#506e60'), trough: mat('#d7dcc9'),
+    cup: netPot('#324b41'), roots:mat('#f8e8bb'), media: surface('#725b3d',grain(2,2,true),.025), feed: mat('#24857c', {transparent: true, opacity: .83}),
     back: mat('#5280aa', {transparent: true, opacity: .83}), pump: mat('#253c39'),
-    shell: mat('#4e9686', {transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false}),
-    water: mat('#83d1c7', {transparent: true, opacity: .30, side: THREE.DoubleSide, depthWrite: false, roughness: .24}),
+    shell: mat('#4e9686', {transparent: true, opacity: .35, side: THREE.DoubleSide, depthWrite: false}),
+    water: mat('#52b4bb', {transparent: true, opacity: .27, bumpMap:grain(4,5), bumpScale:.013, side: THREE.DoubleSide, depthWrite: false, roughness: .24}),
     drop: new THREE.MeshBasicMaterial({color: '#d2fff2'}), blueDrop: new THREE.MeshBasicMaterial({color: '#b7e4ff'}),
     trace: new THREE.MeshBasicMaterial({color:'#f1fff9',transparent:true,depthTest:false,depthWrite:false,toneMapped:false}),
     splash: new THREE.MeshBasicMaterial({color: '#c5fff3', transparent: true, opacity: .60, depthWrite: false}),
@@ -56,12 +54,13 @@ export function createAquaponicView(host, onContextLoss) {
   function mesh(group, geometry, material, position) {
     const value = new THREE.Mesh(geometry, material);
     value.position.copy(position);
+    value.castShadow=value.receiveShadow=!material.transparent&&!material.isMeshBasicMaterial;
     group.add(value);
     return value;
   }
 
   function box(group, width, height, depth, material, x, y, z) {
-    return mesh(group, new THREE.BoxGeometry(width, height, depth), material, vec(x, y, z));
+    return mesh(group, rounded(width,height,depth,.006), material, vec(x, y, z));
   }
 
   function cylinder(group, radius, height, material, x, y, z, wall = false) {
@@ -101,6 +100,7 @@ export function createAquaponicView(host, onContextLoss) {
     const opaque = mat(filter.color);
     const body = cylinder(hardware,r,height,opaque,x,bottom+height/2,z,true);
     body.renderOrder = 4;
+    for(const fraction of [.035,.33,.67,.966])ring(hardware,r,.008,opaque,vec(x,bottom+height*fraction,z));
     cylinder(hardware,r,.02,materials.rail,x,bottom,z);
     const cap = cylinder(hardware,r+.012,.032,materials.trough,x,bottom+height,z);
     const parts = new THREE.Group(), wet = new THREE.Group(), motion = new THREE.Group();
@@ -112,6 +112,7 @@ export function createAquaponicView(host, onContextLoss) {
     return {filter,hardware,opaque,body,cap,parts,wet,motion};
   });
 
+  const frontWalls=[];
   for (const bed of beds) {
     for (const x of [bed.x - bed.width / 2 + .10, bed.x + bed.width / 2 - .10]) {
       for (const z of [bed.z - bed.depth / 2 + .025, bed.z + bed.depth / 2 - .025]) box(bedHardware, .045, bed.bottom, .045, materials.rail, x, bed.bottom / 2, z);
@@ -120,13 +121,22 @@ export function createAquaponicView(host, onContextLoss) {
     box(bedHardware, bed.width, .028, bed.depth, materials.trough, bed.x, bed.bottom, bed.z);
     const sideHeight = bed.lip - bed.bottom;
     const sideY = (bed.lip + bed.bottom) / 2;
-    for (const z of [bed.z - bed.depth / 2, bed.z + bed.depth / 2]) box(bedHardware, bed.width, sideHeight, .026, materials.trough, bed.x, sideY, z);
+    for (const z of [bed.z - bed.depth / 2, bed.z + bed.depth / 2]) {
+      const side=box(bedHardware, bed.width, sideHeight, .026, materials.trough, bed.x, sideY, z);
+      if(z>bed.z)frontWalls.push(side);
+    }
     for (const x of [bed.x - bed.width / 2, bed.x + bed.width / 2]) box(bedHardware, .026, sideHeight, bed.depth, materials.trough, x, sideY, bed.z);
     const channelWater = box(bedContents, bed.width - .04, .005, bed.depth - .04, materials.water, bed.x, bed.water, bed.z);
     channelWater.renderOrder = 3;
     for (const at of bed.pots) {
       for (const sign of [-1, 1]) box(bedHardware, .045, .032, .092, materials.rail, at.x, bed.lip, at.z + sign * .124);
       mesh(bedHardware, new THREE.CylinderGeometry(.085, .061, .130, 16), materials.cup, vec(at.x, bed.lip - .015, at.z));
+      ring(bedHardware,.084,.005,materials.cup,vec(at.x,bed.lip+.046,at.z));
+      for(let j=0;j<5;j++){
+        const base=vec(at.x+Math.sin(4*j)*.034,bed.lip-.07,at.z+Math.cos(4*j)*.032);
+        const root=new THREE.CatmullRomCurve3([base,base.clone().add(vec(.005,-.022,-.008)),base.clone().add(vec(-.008,-.036,.011)),base.clone().add(vec(.014,-.06,0))]);
+        mesh(bedContents,new THREE.TubeGeometry(root,8,.0016,5,false),materials.roots,vec(0,0,0));
+      }
       mesh(bedContents, new THREE.CylinderGeometry(.076, .076, .013, 16), materials.media, vec(at.x, bed.lip + .040, at.z));
     }
   }
@@ -142,6 +152,10 @@ export function createAquaponicView(host, onContextLoss) {
       const axis = b.clone().sub(a);
       const segment = mesh(group, new THREE.CylinderGeometry(radius, radius, axis.length() + .006, 10), material, a.clone().lerp(b, .5));
       segment.quaternion.setFromUnitVectors(normal, axis.normalize());
+      if(material!==materials.water){
+        const joint=mesh(group,new THREE.CylinderGeometry(radius*1.22,radius*1.22,radius*1.86,18),material,a);
+        joint.quaternion.copy(segment.quaternion);
+      }
     }
   }
 
@@ -213,7 +227,14 @@ export function createAquaponicView(host, onContextLoss) {
   }));
 
   const animals = [];
-  const plants = [];
+  const greens=plants(lettuce(),beds.flatMap(bed=>bed.pots.map(at=>vec(at.x,at.y+.047,at.z))));
+  bedContents.add(greens);
+  for(let i=0;i<5;i++){
+    const fish=swimmer(.22+.022*(i%3),i,true);
+    filled.add(fish.body);
+    animals.push(fish);
+  }
+  let mode='all';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let stocked = true;
   let running = true;
@@ -226,6 +247,8 @@ export function createAquaponicView(host, onContextLoss) {
   let focused = '';
 
   function setDrumVisibility() {
+    for(const wall of frontWalls)wall.visible=mode!=='beds';
+    renderer.shadowMap.needsUpdate=true;
     overview.visible = !focused;
     filled.visible = stocked && !focused;
     flowing.visible = running && !focused;
@@ -243,6 +266,7 @@ export function createAquaponicView(host, onContextLoss) {
   function draw() { if (!disposed) renderer.render(scene, camera); }
 
   function fit() {
+    mode='all';
     focused = '';
     setDrumVisibility();
     const narrow = Math.min(1, camera.aspect / 1.40);
@@ -253,6 +277,7 @@ export function createAquaponicView(host, onContextLoss) {
   }
 
   function focusPond() {
+    mode='pond';
     focused = '';
     setDrumVisibility();
     orbit.target.set(pond.x, .31, pond.z);
@@ -265,7 +290,7 @@ export function createAquaponicView(host, onContextLoss) {
   function focusFilter(id) {
     const filter = filters.find(f => f.id === id);
     if (!filter) return;
-    focused = id;
+    mode=focused=id;
     setDrumVisibility();
     orbit.target.set(filter.x,filter.bottom+filter.height*.43,filter.z);
     const distance = 1.56 / Math.min(1,Math.max(.62,camera.aspect));
@@ -274,16 +299,26 @@ export function createAquaponicView(host, onContextLoss) {
     draw();
   }
 
-  function orbitByKey(event) {
-    const offset = {ArrowLeft:[-.13,0], ArrowRight:[.13,0], ArrowUp:[0,-.11], ArrowDown:[0,.11]}[event.key];
-    if (!offset) return;
-    event.preventDefault();
-    const spherical = new THREE.Spherical().setFromVector3(camera.position.clone().sub(orbit.target));
-    spherical.theta += offset[0];
-    spherical.phi = Math.max(.12, Math.min(orbit.maxPolarAngle, spherical.phi + offset[1]));
-    camera.position.copy(orbit.target).add(vec(0,0,0).setFromSpherical(spherical));
+  function focusPath(id){
+    mode=id;
+    focused='';
+    setDrumVisibility();
+    if(id==='beds'){
+      orbit.target.set(beds[1].x,.8,beds[1].z-.20);
+      camera.position.copy(orbit.target).addScaledVector(vec(.26,.38,1).normalize(),2.17/Math.min(1.25,camera.aspect));
+    }else{
+      orbit.target.copy(fromPoint(returnPoint));
+      camera.position.copy(orbit.target).addScaledVector(vec(.02,1,1).normalize(),1.42/Math.min(1,camera.aspect));
+    }
     orbit.update();
     draw();
+  }
+
+  function align(){
+    if(mode==='all') fit();
+    else if(mode==='pond') focusPond();
+    else if(focused) focusFilter(focused);
+    else focusPath(mode);
   }
 
   function resize() {
@@ -295,20 +330,23 @@ export function createAquaponicView(host, onContextLoss) {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    draw();
+    align();
   }
 
-  function update(delta) {
+  function update() {
     for (const [i, fish] of animals.entries()) {
-      const phase = clock * (.64 + i * .053) + i * 1.28;
+      const phase = clock * .68 + Math.sin(clock*.5+i)*.107 + i * 1.256;
       const r = .23 + (i % 3) * .071;
       const dx = -Math.sin(phase) * r;
       const dz = Math.cos(phase) * r * .77;
-      fish.body.position.set(pond.x + Math.cos(phase) * r, .155 + Math.sin(phase * .66 + i) * .04, pond.z + Math.sin(phase) * r * .77);
+      fish.body.position.set(pond.x + Math.cos(phase) * r, .265 + (i%3)*.056 + Math.sin(phase * .66 + i) * .018, pond.z + Math.sin(phase) * r * .77);
       fish.body.rotation.y = Math.atan2(-dz, dx);
-      fish.mixer.update(delta);
+      fish.swim(clock);
     }
-    for (const {body, line, length, offset} of beads) body.position.copy(line.getPointAt((waterTravel / length + offset) % 1));
+    materials.water.bumpMap.offset.set(clock*.019%1,clock*.027%1);
+    for (const {body, line, length, offset} of beads) {
+      if(body.visible)body.position.copy(line.getPointAt((waterTravel / length + offset) % 1));
+    }
     for (const {body,f,bubble,index} of mediaBits) {
       const phase = clock*1.6+index*2.43;
       const y = bubble ? f.diffuser.y+((clock*.51+index*.137)%1)*(f.water-f.diffuser.y-.031) : f.bottom+.33+Math.sin(phase)*.104;
@@ -324,7 +362,7 @@ export function createAquaponicView(host, onContextLoss) {
   }
 
   function schedule() {
-    if (frame || disposed || !onScreen || !stocked || reduce.matches || (!running && animals.length === 0)) return;
+    if (frame || disposed || !onScreen || !stocked || reduce.matches || !running || document.hidden) return;
     frame = requestAnimationFrame(tick);
   }
 
@@ -334,7 +372,7 @@ export function createAquaponicView(host, onContextLoss) {
     last = now;
     clock += delta;
     if (running) waterTravel += delta*(focused ? design.flowSpeed.filter : design.flowSpeed.overview);
-    update(delta);
+    update();
     draw();
     schedule();
   }
@@ -346,7 +384,7 @@ export function createAquaponicView(host, onContextLoss) {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     last = 0;
-    update(0);
+    update();
     draw();
     schedule();
   }
@@ -363,70 +401,33 @@ export function createAquaponicView(host, onContextLoss) {
   orbit.addEventListener('change', draw);
   const contextLost = event => { event.preventDefault(); onContextLoss(); };
   renderer.domElement.addEventListener('webglcontextlost', contextLost);
-  renderer.domElement.addEventListener('keydown', orbitByKey);
+  const reset=()=>document.getElementById('aqua-fit').click();
+  const detach=cameraTools(renderer.domElement,camera,orbit,align,{reset,fitButton:true});
+  document.addEventListener('visibilitychange',refresh);
   resize();
   fit();
   refresh();
 
-  // Game assets carry the original plant geometry and the animated tilapia fins.
-  const loader = new GLTFLoader();
-  let assetRoots = [];
-  const ready = Promise.allSettled([
-    loader.loadAsync('/play/assets/models/world/fish.glb'),
-    loader.loadAsync('/play/assets/models/prototype/crops.glb')
-  ]).then(results => {
-    const [fish, greens] = results.map(result => result.status === 'fulfilled' ? result.value : null);
-    if (disposed) {
-      if (fish) releaseObjects(fish.scene);
-      if (greens) releaseObjects(greens.scene);
-      return {fish:0, plants:0};
-    }
-    const swim = fish?.animations.find(clip => clip.name === 'swim');
-    if (fish && swim) {
-      for (let i = 0; i < 5; i++) {
-        const body = fish.scene.clone(true);
-        body.scale.setScalar(.64 + (i % 3) * .05);
-        const mixer = new THREE.AnimationMixer(body);
-        mixer.clipAction(swim).play();
-        filled.add(body);
-        animals.push({body, mixer});
-      }
-    }
-    const lettuce = greens?.scene.getObjectByName('lettuce_3');
-    if (lettuce) {
-      const prototype = lettuce.clone(true);
-      const bounds = new THREE.Box3().setFromObject(prototype);
-      const centre = bounds.getCenter(vec(0, 0, 0));
-      const longest = Math.max(...bounds.getSize(vec(0, 0, 0)).toArray());
-      for (const bed of beds) for (const at of bed.pots) {
-        const plant = prototype.clone(true);
-        plant.position.sub(vec(centre.x, bounds.min.y, centre.z));
-        const carrier = new THREE.Group();
-        carrier.position.set(at.x, at.y + .047, at.z);
-        carrier.scale.setScalar(.24 / longest);
-        carrier.rotation.y = (plants.length % 5) * 1.17;
-        carrier.add(plant);
-        bedContents.add(carrier);
-        plants.push(carrier);
-      }
-    }
-    // Unused crop stages are outside the scene, so release them on disposal as well.
-    assetRoots = [fish?.scene, greens?.scene].filter(Boolean);
-    refresh();
-    return {fish:animals.length, plants:plants.length};
-  });
-  return {ready, fit, focusPond, focusFilter, setState, dispose() {
+  const ready=Promise.resolve({fish:animals.length,plants:greens.count});
+  return {ready, fit, focusPond, focusPath, focusFilter, setState,
+  setTrace(enabled){
+    for(const {body} of beads)body.visible=enabled;
+    update();draw();
+  },dispose() {
     disposed = true;
     if (frame) cancelAnimationFrame(frame);
-    for (const {mixer} of animals) mixer.stopAllAction();
+    detach();
+    document.removeEventListener('visibilitychange',refresh);
+    light.shadow.dispose();
+    greens.dispose();
     resizeObserver.disconnect();
     intersection.disconnect();
     reduce.removeEventListener('change', refresh);
     renderer.domElement.removeEventListener('webglcontextlost', contextLost);
-    renderer.domElement.removeEventListener('keydown', orbitByKey);
     orbit.dispose();
     for (const {body,opaque} of drumViews) body.material = opaque;
-    releaseObjects(scene, ...assetRoots);
+    releaseObjects(scene);
+    materials.cutaway.dispose();
     renderer.dispose();
     renderer.domElement.remove();
   }};

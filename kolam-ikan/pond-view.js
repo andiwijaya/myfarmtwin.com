@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
+import {swimmer} from '../hydroponic/swimmer.js';
+import {grain, surface, rounded, cameraTools} from '../hydroponic/studio.js';
+
 const basins = [
   {front: .15, back: 2.15, bottom: -.20, water: .30, rim: .42},
   {front: 2.30, back: 2.95, bottom: .25, water: .55, rim: .65},
@@ -27,16 +30,20 @@ function waterSurface(length, receiving) {
       uniform vec3 deep, light;
       void main() {
         vec2 p = vec2(surfaceUV.x - 0.5, surfaceUV.y * depth);
-        float waves = sin(p.x * 31.0 + p.y * 18.0 + seconds * 2.1)
-          + sin(p.x * 52.0 - p.y * 31.0 - seconds * 2.9);
-        float glint = smoothstep(0.9, 2.0, waves) * 0.22;
+        vec2 q = p + 0.012 * vec2(sin(p.y*23.0+seconds),cos(p.x*21.0-seconds));
+        float waves = sin(q.x * 13.0 + q.y * 19.0 + seconds * 1.1)
+          + sin(q.x * 39.0 - q.y * 21.0 - seconds * 2.5)
+          + 0.6*sin(q.x * 31.0 + q.y * 93.0 + seconds);
+        float glint = smoothstep(1.68, 2.6, waves) * 0.37;
         float impact = 0.0;
         for (int i = 0; i < 4; i++) {
           float d = distance(p, vec2(-0.36 + float(i) * 0.24, 0.28));
-          float pulse = sin(113.0 * d - seconds * 17.0 + float(i));
-          impact += smoothstep(0.68, 1.0, pulse) * exp(-d * 17.0);
+          float pulse = sin(115.0 * d - seconds * 15.0 + float(i));
+          impact += smoothstep(0.68, 1.0, pulse) * exp(-d * 10.0);
         }
-        gl_FragColor = vec4(mix(deep, light, clamp(0.23 + glint + impact * waterfall, 0.0, 1.0)), 0.66);
+        float ripple = impact*waterfall;
+        vec3 reflected = mix(deep, light, 0.37 + waves * 0.07) + vec3(glint+ripple);
+        gl_FragColor = vec4(reflected, 0.39 + (glint + ripple)*0.45);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
@@ -63,7 +70,7 @@ export function createPondView(host, onContextChange) {
   orbit.minPolarAngle = .27;
   orbit.maxPolarAngle = Math.PI * .48;
   orbit.minZoom = .65;
-  orbit.maxZoom = 2.1;
+  orbit.maxZoom = 5;
   orbit.update();
   orbit.saveState();
 
@@ -85,14 +92,15 @@ export function createPondView(host, onContextChange) {
   }
 
   function box(w, h, d, material, x, y, z) {
-    const object = mesh(new THREE.BoxGeometry(w, h, d), material, x, y, z);
+    const object = mesh(rounded(w,h,d,.009), material, x, y, z);
     object.castShadow = true;
     object.receiveShadow = true;
   }
 
-  const concrete = new THREE.MeshStandardMaterial({color: '#333d40', roughness: .87});
-  const cap = new THREE.MeshStandardMaterial({color: '#485253', roughness: .77});
-  const stone = new THREE.MeshStandardMaterial({color: '#c9c6b6', roughness: .98});
+  const concrete=surface('#515757',grain(3,4),.012);
+  const cap=surface('#6a7470',grain(2,2),.008,.58);
+  const stone=surface('#c9c8bc',grain(1.35,1.35),.003,.96);
+  const lining=surface('#447974',grain(3,4),.008);
   const deckShape = new THREE.Shape([
     new THREE.Vector2(-15, -18), new THREE.Vector2(15, -18),
     new THREE.Vector2(15, 12), new THREE.Vector2(-15, 12)
@@ -105,14 +113,17 @@ export function createPondView(host, onContextChange) {
   deck.rotation.x = -Math.PI / 2;
   deck.receiveShadow = true;
 
+  const wet=surface('#353d3d',grain(4),.007,.41);
   const surfaces = basins.map(({front, back, bottom, water, rim}, index) => {
     const length = back - front;
     const center = (front + back) / 2;
     const base = Math.min(0, bottom - .10);
     box(1.3, bottom - base, length, concrete, 0, (base + bottom) / 2, center);
+    box(1,.009,length,lining,0,bottom+.004,center);
     for (const x of [-.575, .575]) {
       box(.15, rim - base, length, concrete, x, (rim + base) / 2, center);
       box(.15, .014, length, cap, x, rim, center);
+      box(.004,.058,length,wet,Math.sign(x)*.499,water-.01,center);
     }
     const material = waterSurface(length, index < basins.length - 1);
     const waterPlane = mesh(new THREE.PlaneGeometry(.997, length - .002), material, 0, water, center);
@@ -143,7 +154,7 @@ export function createPondView(host, onContextChange) {
   }
 
   const glintMaterial = new THREE.MeshBasicMaterial({color: '#dcfffa', transparent: true, opacity: .80});
-  const glintsPerStream = 7;
+  const glintsPerStream = 10;
   const glints = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5), glintMaterial, streamPaths.length * glintsPerStream);
   glints.frustumCulled = false;
   scene.add(glints);
@@ -151,27 +162,16 @@ export function createPondView(host, onContextChange) {
   const tangent = new THREE.Vector3();
   const up = vector(0, 1, 0);
 
-  const fishGeometry = new THREE.SphereGeometry(1, 12, 8);
-  const tailGeometry = new THREE.BufferGeometry();
-  tailGeometry.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0, -.05, -.032, .006, -.10, .032, .006, -.10
-  ], 3));
-  tailGeometry.computeVertexNormals();
-  const fish = ['#f09845', '#eac6a0', '#ed8b3f', '#edddbf'].map((color, index) => {
-    const group = new THREE.Group();
-    const skin = new THREE.MeshStandardMaterial({color, side: THREE.DoubleSide, roughness: .48});
-    const body = new THREE.Mesh(fishGeometry, skin);
-    body.scale.set(.022, .014, .058);
-    const tail = new THREE.Mesh(tailGeometry, skin);
-    group.add(body, tail);
-    scene.add(group);
-    return {group, tail, offset: index * 1.54};
+  const fish=Array.from({length:7},(_,i)=>{
+    const animal=swimmer(.17+.025*(i%3),i);
+    scene.add(animal.body);
+    return animal;
   });
 
   let elapsed = 0;
   let previous = 0;
   let moving = false;
-  let available = true;
+  let available = true, visible=true;
 
   function render() {
     if (available) renderer.render(scene, camera);
@@ -186,15 +186,25 @@ export function createPondView(host, onContextChange) {
         stream.getTangent(phase, tangent);
         glint.quaternion.setFromUnitVectors(up, tangent);
         glint.scale.set(.004, .010 + phase * .008, .004);
+        if(sample>=7){
+          // Three short ballistic sprays originate at each actual impact.
+          stream.getPoint(1,glint.position);
+          const angle=index*2.19+sample*2.1;
+          glint.position.x+=phase*.055*Math.cos(angle);
+          glint.position.z+=phase*.055*Math.sin(angle);
+          glint.position.y+=.18*phase*(1-phase);
+          glint.scale.setScalar(.005*(1-.55*phase));
+        }
         glints.setMatrixAt(index * glintsPerStream + sample, glint.matrix.compose(glint.position, glint.quaternion, glint.scale));
       }
     });
     glints.instanceMatrix.needsUpdate = true;
-    for (const {group, tail, offset} of fish) {
-      const angle = elapsed * .53 + offset;
-      group.position.set(.34 * Math.sin(angle), .276 + .004 * Math.sin(elapsed + offset), 1.08 + .66 * Math.cos(angle));
-      group.rotation.y = Math.atan2(.34 * Math.cos(angle), -.66 * Math.sin(angle));
-      tail.rotation.y = .29 * Math.sin(elapsed * 7.4 + offset);
+    for (const [i,{body,swim}] of fish.entries()) {
+      const angle=elapsed*(.43+.02*i)+i*2.4;
+      const radius=.24+.048*(i%3);
+      body.position.set(radius*Math.sin(angle),.194+.022*(i%3)+.008*Math.sin(elapsed+i),1.15+.66*Math.cos(angle));
+      body.rotation.y=Math.atan2(.66*Math.sin(angle),radius*Math.cos(angle));
+      swim(elapsed);
     }
   }
 
@@ -211,7 +221,7 @@ export function createPondView(host, onContextChange) {
   }
 
   function syncAnimation() {
-    const active = moving && available && !document.hidden;
+    const active = moving && visible && available && !document.hidden;
     previous = 0;
     renderer.setAnimationLoop(active ? tick : null);
   }
@@ -227,6 +237,34 @@ export function createPondView(host, onContextChange) {
     render();
   }
 
+  const views=document.querySelectorAll('[data-basin]');
+  const rows=document.querySelectorAll('[data-basin-row]');
+  const status=document.getElementById('pond-model-status');
+  let selected='all';
+  function focus(id){
+    selected=id;
+    for(const b of views)b.setAttribute('aria-pressed',String(id===b.dataset.basin));
+    for(const r of rows)r.setAttribute('aria-current',String(id===r.dataset.basinRow));
+    orbit.reset();
+    const basin=basins[Number(id)];
+    if(basin){
+      const z=(basin.front+basin.back)/2;
+      orbit.target.set(0,basin.water,z);
+      camera.position.set(.72,3.7,z-2.7);
+      camera.zoom=id==='0'?1.44:2.05;
+      const row=rows[Number(id)];
+      status.textContent=[...row.cells].map(cell=>cell.textContent).join(' · ');
+    }else{
+      if(id==='side')camera.position.set(6,1.05,1.86);
+      status.textContent=id==='side'?'Tampak samping · Selisih tinggi air 25 cm per tingkat.':'Tiga bak · 1.320 L · Dua baris pancuran';
+    }
+    camera.updateProjectionMatrix();
+    orbit.update();
+    render();
+  }
+  for(const b of views)b.addEventListener('click',()=>focus(b.dataset.basin));
+  cameraTools(canvas,camera,orbit,()=>focus(selected),{rotateButtons:true,resetButton:true,reset:()=>focus('all')});
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncAnimation()}).observe(host);
   orbit.addEventListener('change', render);
   host.append(canvas);
   new ResizeObserver(resize).observe(host);
@@ -251,6 +289,6 @@ export function createPondView(host, onContextChange) {
   return {
     setMoving(value) { moving = value; syncAnimation(); },
     rotate(angle) { orbit.rotateLeft(angle); },
-    resetCamera() { orbit.reset(); }
+    resetCamera() { focus('all'); }
   };
 }

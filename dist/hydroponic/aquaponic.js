@@ -1,5 +1,5 @@
-import {aquaponic} from './aquaponic-design.js?v=1184d80e0480';
-import {createCompatibleView} from './aquaponic-compatible.js?v=1184d80e0480';
+import {aquaponic} from './aquaponic-design.js?v=238dedbd7a26';
+import {createCompatibleView} from './aquaponic-compatible.js?v=238dedbd7a26';
 import {track} from './analytics.js';
 
 const get = id => document.getElementById(id);
@@ -21,8 +21,13 @@ const filterTabs = get('aqua-filter-tabs');
 const filterNote = get('aqua-filter-note');
 const filterOptions = [...filterTabs.querySelectorAll('[data-filter-focus]')];
 
+const trace=get('aqua-trace');
+let guide=true;
+const steps=[...document.querySelectorAll('[data-step]')];
 let active;
 let pending;
+let detailFactory;
+let attempts=0;
 let hasContents = true;
 let hasFlow = true;
 let focus = 'all';
@@ -44,6 +49,9 @@ function display() {
 
 function focusView(next) {
   focus = next;
+  for(const step of steps)step.setAttribute('aria-pressed',String(step.dataset.step===next));
+  const selected=steps.find(step=>step.dataset.step===next);
+  get('aqua-step').textContent=selected?selected.querySelector('strong').textContent+' · '+selected.querySelector('span').textContent:'';
   const isFilter = next === 'solids' || next === 'bio';
   stage.dataset.focus = next;
   filterTabs.hidden = !isFilter;
@@ -57,6 +65,8 @@ function focusView(next) {
     active?.view.focusFilter(next);
   } else if (next === 'pond') {
     active?.view.focusPond();
+  } else if(next==='beds'||next==='return'){
+    active?.view.focusPath(next);
   } else {
     active?.view.fit();
   }
@@ -91,6 +101,8 @@ function show(scene, fish, plants) {
   stage.dataset.fish = String(fish);
   stage.dataset.plants = String(plants);
   quality.textContent = scene.mode === 'webgl' ? 'Mode ringan' : 'Detail tinggi';
+  trace.hidden=scene.mode!=='webgl';
+  scene.view.setTrace?.(guide);
   error.hidden = true;
   cover.hidden = true;
   toolbar.hidden = false;
@@ -157,10 +169,11 @@ async function detailView(onReady) {
   try {
     const detail = new URL('./aquaponic-view.js', import.meta.url);
     detail.search = new URL(import.meta.url).search;
-    const {createAquaponicView} = await import(detail.href);
+    if(attempts++)detail.searchParams.set('retry',attempts);
+    detailFactory??=(await import(detail.href)).createAquaponicView;
     if (pending !== scene) return;
     scene.layer = makeLayer();
-    scene.view = createAquaponicView(scene.layer, () => loseDetail(scene));
+    scene.view = detailFactory(scene.layer, () => loseDetail(scene));
     scene.view.setState({hasContents:false,hasFlow:false});
     const assets = await scene.view.ready;
     if (pending !== scene) return;
@@ -192,6 +205,13 @@ quality.addEventListener('click', () => {
   }
 });
 
+trace.addEventListener('click',()=>{
+  guide=!guide;
+  trace.textContent=guide?'Sembunyikan jejak':'Tampilkan jejak';
+  trace.setAttribute('aria-pressed',String(guide));
+  active?.view.setTrace?.(guide);
+});
+
 empty.addEventListener('click', () => {
   hasContents = false;
   hasFlow = false;
@@ -213,6 +233,10 @@ flow.addEventListener('click', () => {
   display();
 });
 
+for(const step of steps)step.addEventListener('click',()=>{
+  focusView(step.dataset.step);
+  if(stage.getBoundingClientRect().top<0)stage.scrollIntoView({block:'start'});
+});
 get('aqua-fit').addEventListener('click', () => focusView('all'));
 get('aqua-focus-pond').addEventListener('click', () => focusView('pond'));
 filterButton.addEventListener('click', () => filterTabs.hidden ? selectDrum(lastFilter) : focusView('all'));

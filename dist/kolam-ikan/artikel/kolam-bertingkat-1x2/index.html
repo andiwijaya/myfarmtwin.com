@@ -11,14 +11,14 @@
   <meta property="og:description" content="Rancang kolam ikan tiga tingkat dengan kolam utama 1 × 2 meter. Lihat animasi 3D, denah ukuran bak, pancuran pipa, serta spesifikasi pompa dan filter.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://myfarmtwin.com/kolam-ikan/artikel/kolam-bertingkat-1x2/">
-  <meta property="og:image" content="https://myfarmtwin.com/kolam-ikan/assets/kolam-tiga-tingkat-3d-r1.webp">
+  <meta property="og:image" content="https://myfarmtwin.com/hydroponic/art/kolam-768-v1.webp">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/hydroponic/style.css?v=cd7b2602d3a0">
-  <link rel="stylesheet" href="/kolam-ikan/article.css?v=cd7b2602d3a0">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","inLanguage":"id","headline":"Desain Kolam Ikan Bertingkat 1 × 2 Meter","description":"Rancang kolam ikan tiga tingkat dengan kolam utama 1 × 2 meter. Lihat animasi 3D, denah ukuran bak, pancuran pipa, serta spesifikasi pompa dan filter.","image":"https://myfarmtwin.com/kolam-ikan/assets/kolam-tiga-tingkat-3d-r1.webp","mainEntityOfPage":"https://myfarmtwin.com/kolam-ikan/artikel/kolam-bertingkat-1x2/","datePublished":"2026-12-06","author":{"@type":"Organization","name":"MyFarmTwin","url":"https://myfarmtwin.com"},"publisher":{"@type":"Organization","name":"MyFarmTwin","url":"https://myfarmtwin.com"}}</script>
+  <link rel="stylesheet" href="/hydroponic/style.css?v=2aecc1ac103f">
+  <link rel="stylesheet" href="/kolam-ikan/article.css?v=2aecc1ac103f">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","inLanguage":"id","headline":"Desain Kolam Ikan Bertingkat 1 × 2 Meter","description":"Rancang kolam ikan tiga tingkat dengan kolam utama 1 × 2 meter. Lihat animasi 3D, denah ukuran bak, pancuran pipa, serta spesifikasi pompa dan filter.","image":"https://myfarmtwin.com/hydroponic/art/kolam-768-v1.webp","mainEntityOfPage":"https://myfarmtwin.com/kolam-ikan/artikel/kolam-bertingkat-1x2/","datePublished":"2026-12-06","author":{"@type":"Organization","name":"MyFarmTwin","url":"https://myfarmtwin.com"},"publisher":{"@type":"Organization","name":"MyFarmTwin","url":"https://myfarmtwin.com"}}</script>
   <link rel="stylesheet" href="/hydroponic/share.css">
-  <script type="module" src="/hydroponic/share.js?v=cd7b2602d3a0"></script>
-  <script type="module" src="/kolam-ikan/article-analytics.js?v=cd7b2602d3a0"></script>
+  <script type="module" src="/hydroponic/share.js?v=e114e2442b68"></script>
+  <script type="module" src="/kolam-ikan/article-analytics.js?v=2aecc1ac103f"></script>
 </head>
 <body class="pond-guide">
   <div id="site-app"><a class="skip" href="#main">Lewati ke isi</a>
@@ -39,6 +39,7 @@
             <button id="pond-model-left" class="button" type="button">Putar kiri</button>
             <button id="pond-model-right" class="button" type="button">Putar kanan</button>
             <button id="pond-model-reset" class="button" type="button">Sudut awal</button>
+            <div data-camera-tools></div>
           </div>
         </div>
         <p id="pond-model-status" class="small" role="status"></p>
@@ -47,7 +48,11 @@
           <div id="pond-model-stage" class="pond-model-stage" hidden></div>
           <figcaption id="pond-model-caption" class="small">Render konsep kolam tiga tingkat dengan beton arang doff.</figcaption>
         </figure>
-        <script type="module" src="/kolam-ikan/model-loader.js?v=cd7b2602d3a0"></script>
+        <div class="scene-tools" id="pond-focus" hidden>
+          <div class="focus-row"><button type="button" data-basin="all" aria-pressed="true">Semua bak</button><button type="button" data-basin="0">Utama</button><button type="button" data-basin="1">Tengah</button><button type="button" data-basin="2">Atas</button><button type="button" data-basin="side">Samping</button></div>
+          <p><a href="#denah">Lihat ukuran bak</a> · <a href="#pompa-filter">Pompa dan filter</a></p>
+        </div>
+        <script type="module" src="/kolam-ikan/model-loader.js?v=2aecc1ac103f"></script>
       </section>
       <div class="actions"><a class="button primary" href="#denah">Lihat denah dan ukuran</a><button type="button" class="design-share" aria-haspopup="dialog" aria-label="Bagikan artikel" data-share-path="/kolam-ikan/artikel/kolam-bertingkat-1x2/" data-share-title="Desain Kolam Ikan 3 Tingkat">Bagikan artikel</button></div>
 
@@ -57,9 +62,9 @@
         <div class="table-wrap"><table class="bill-table">
           <thead><tr><th scope="col">Bak</th><th scope="col">Lebar × panjang</th><th scope="col">Kedalaman air</th><th scope="col">Volume</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Utama</th><td>1 × 2 m</td><td>50 cm</td><td>1.000 L</td></tr>
-            <tr><th scope="row">Tengah</th><td>1 × 0,65 m</td><td>30 cm</td><td>195 L</td></tr>
-            <tr><th scope="row">Atas</th><td>1 × 0,50 m</td><td>25 cm</td><td>125 L</td></tr>
+            <tr data-basin-row="0"><th scope="row">Utama</th><td>1 × 2 m</td><td>50 cm</td><td>1.000 L</td></tr>
+            <tr data-basin-row="1"><th scope="row">Tengah</th><td>1 × 0,65 m</td><td>30 cm</td><td>195 L</td></tr>
+            <tr data-basin-row="2"><th scope="row">Atas</th><td>1 × 0,50 m</td><td>25 cm</td><td>125 L</td></tr>
           </tbody>
         </table></div>
         <p>Volume geometris air <strong>±1.320 liter</strong> pada elevasi operasi. Kolam utama menampung ikan. Bak tengah dan atas meneruskan aliran ke pancuran berikutnya. Jika ketiga bak dibuat sedalam 50 cm, volume geometris naik menjadi ±1.575 liter.</p>
@@ -77,6 +82,7 @@
 
       <section id="pompa-filter">
         <h2>Spek pompa, filter, dan pancuran</h2>
+        <figure class="field-note wide" data-illustration="pancuran"><img src="/hydroponic/art/pancuran-1080-v1.webp" srcset="/hydroponic/art/pancuran-576-v1.webp 576w, /hydroponic/art/pancuran-1080-v1.webp 1080w" sizes="(max-width:650px) 94vw, 540px" width="1080" height="720" loading="lazy" decoding="async" alt="Dua baris pancuran dengan empat pipa di setiap tingkat"><figcaption><strong>Ilustrasi</strong>Empat pancuran dari bak atas jatuh ke bak tengah. Empat berikutnya mengalir ke bak utama.</figcaption></figure>
         <p><strong>Skema sirkulasi</strong> · kolam utama → pompa → filter → bak atas → bak tengah → kolam utama. Taruh filter di sisi atau belakang sehingga media dan saluran cuci mudah dijangkau.</p>
         <ul>
           <li><strong>Pompa kolam untuk operasi kontinu.</strong> Targetkan debit aktual <strong>3.000–4.000 L/jam</strong> di bak atas, atau sekitar 2,3–3 kali volume sistem per jam. Beda tinggi statis dari permukaan bak utama ke ujung pipa suplai sekitar 0,6 m. Gunakan <strong>1,2–1,8 m total head</strong> sebagai perkiraan awal dengan pipa, belokan, dan filter. Pilih unit dari kurva pompa pada titik kerja tersebut, lalu ukur debit terpasang. <a href="https://www.oase.com/en-US/pond-and-water-garden/how-to-guides/how-to-calculate-total-dynamic-head">Perhitungan total head OASE</a> · <a href="https://www.aquascapeinc.com/pond-pumps">Panduan pemilihan pompa Aquascape</a></li>
@@ -96,7 +102,7 @@
         <p>Untuk produksi ikan konsumsi sekaligus sayur, lihat <a href="/hydroponic/desain/akuaponik-nila/">contoh akuaponik nila dan sayuran</a>.</p>
       </section>
     </main>
-  <footer class="footer shell"><nav aria-label="Tautan MyFarmTwin"><a href="/id/">Beranda</a><a href="/id/#home-food-examples">Contoh desain</a><a href="/hydroponic/desain/akuaponik-nila/">Akuaponik nila</a></nav></footer></div>
+  <footer class="footer shell"><nav aria-label="Tautan MyFarmTwin"><a href="/id/#home-food-examples">Semua simulasi</a><a href="/id/">Beranda</a><a href="/id/#home-food-examples">Contoh desain</a><a href="/hydroponic/desain/akuaponik-nila/">Akuaponik nila</a></nav></footer></div>
 
 </body>
 </html>

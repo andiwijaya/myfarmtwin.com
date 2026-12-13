@@ -5,25 +5,29 @@ const toolbar = document.querySelector('#pond-model-controls');
 const caption = document.querySelector('#pond-model-caption');
 const status = document.querySelector('#pond-model-status');
 const toggle = document.querySelector('#pond-model-motion');
+const focusTools=document.getElementById('pond-focus');
+let retries=0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 async function loadModel(userInitiated) {
   start.disabled = true;
   status.textContent = 'Memuat model kolam…';
   try {
-    const {createPondView} = await import('./pond-view.js');
+    const url=new URL('./pond-view.js',import.meta.url);
+    if(retries++)url.searchParams.set('retry',retries);
+    const {createPondView} = await import(url.href);
     stage.hidden = false;
     const view = createPondView(stage, available => {
       stage.hidden = !available;
       poster.hidden = available;
-      toolbar.hidden = !available;
+      toolbar.hidden = focusTools.hidden = !available;
       status.textContent = available ? '' : 'Tampilan 3D terputus. Render kolam tersedia di atas.';
     });
     poster.hidden = true;
-    toolbar.hidden = false;
+    toolbar.hidden = focusTools.hidden = false;
     start.hidden = true;
-    status.textContent = '';
-    caption.textContent = 'Geser untuk memutar. Gulir atau cubit untuk memperbesar model.';
+    view.resetCamera();
+    caption.textContent = 'Pilih bak untuk melihat kedalaman dan volumenya. Gunakan tombol kamera atau panah kiri dan kanan.';
 
     let moving = userInitiated || !reducedMotion.matches;
     function updateMotion() {

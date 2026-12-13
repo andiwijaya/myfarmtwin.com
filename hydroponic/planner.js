@@ -19,6 +19,7 @@ try {
   if (!validateInput(saved).length && saved.id === fresh.id && saved.revision === fresh.revision) design = {...fresh, ...Object.fromEntries(editable.map(key => [key, saved[key]]))};
 } catch { /* The form also works with disabled or malformed local storage. */ }
 
+if(design!==fresh) el('draft-status').textContent='Draf di perangkat ini dibuka kembali.';
 let model = calculateDesign(design);
 let readable = true;
 let pumping = false;
@@ -38,7 +39,7 @@ function currentTitle(current) {
 function printMarkup(current) {
   const d = current.design;
   const customized = editable.some(key => d[key] !== fresh[key]);
-  return `<header class="print-header"><p>MyFarmTwin · Produksi pangan mandiri</p><h1>${escapeHtml(currentTitle(current))}</h1><p>Model ${d.schemaVersion} · Template rev. ${d.revision} · ${current.holeCount} lubang · ${customized ? 'Penyesuaian pengguna · ' : ''}Berdasarkan perhitungan</p></header>
+  return `<header class="print-header"><p>MyFarmTwin · Produksi pangan mandiri</p><h2 class="print-heading">${escapeHtml(currentTitle(current))}</h2><p>Model ${d.schemaVersion} · Template rev. ${d.revision} · ${current.holeCount} lubang · ${customized ? 'Penyesuaian pengguna · ' : ''}Berdasarkan perhitungan</p></header>
     <div class="print-views"><section><h2>Denah instalasi</h2>${planSvg(current)}</section><section><h2>Tampak samping rak</h2>${sideSvg(current)}</section></div>
     ${dimensions(current)}<section><h2>Sirkulasi larutan</h2>${flowDiagram(current)}<p>Target ${number(current.targetLpm)} L/menit total · ${number(engineering.targetChannelLpm)} L/menit per kanal · tinggi angkat pada debit target ≈ ${number(current.targetHeadM)} m. Isi tandon saat berjalan ${d.workingLitres} L, perkiraan setelah pompa mati ${number(current.stoppedLitres)} L.</p></section>
     <section class="print-bill"><h2>Daftar komponen</h2>${billTable(current)}</section>
@@ -97,6 +98,7 @@ function applyForm() {
   readable = !errors.length;
   el('stale-preview').hidden = readable;
   if (!readable) {
+    el('draft-status').textContent='Lengkapi isian untuk menyimpan perubahan.';
     showMessages(errors);
     showPlan();
     pumpStatus();
@@ -104,7 +106,15 @@ function applyForm() {
   }
   design = next;
   model = calculateDesign(design);
-  try { localStorage.setItem(storageKey, JSON.stringify(design)); } catch { /* Keep editing without persistence. */ }
+  if(model.issues.length){
+    el('draft-status').textContent='Perbaiki rancangan agar perubahan tersimpan. Draf terakhir tetap tersedia.';
+    render();
+    return;
+  }
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(design));
+    el('draft-status').textContent='Draf tersimpan di perangkat ini.';
+  } catch { el('draft-status').textContent='Penyimpanan tidak tersedia. Cetak desain sebelum menutup halaman.'; }
   render();
 }
 
@@ -145,21 +155,27 @@ async function setView(view) {
   press(el('view-3d'), view === '3d');
   el('plan').hidden = view !== '2d';
   viewHost.hidden = view !== '3d';
+  el('nft-tools').hidden=view!=='3d'||!renderer;
   renderer?.show(view === '3d');
   if (view === '2d') return;
   stopMoving();
   if (!renderer && !loading3d) {
     el('view-loading').hidden = false;
     el('view-error').hidden = true;
-    loading3d = import('./view3d.js').then(({createView}) => {
+    const url=new URL('./view3d.js',import.meta.url);
+    url.search=new URL(import.meta.url).search;
+    if(el('retry-3d').dataset.failed)url.searchParams.set('retry',el('retry-3d').dataset.failed);
+    loading3d = import(url.href).then(({createView}) => {
       renderer = createView(el('model-canvas'), model, () => {
         renderer?.dispose();
         renderer = null;
+        el('nft-tools').hidden=true;
         el('view-error').hidden = false;
       });
+      el('nft-tools').hidden=activeView!=='3d';
       renderer.show(activeView === '3d');
       pumpStatus();
-    }).catch(() => { el('view-error').hidden = false; }).finally(() => {
+    }).catch(() => { el('view-error').hidden = false; el('retry-3d').dataset.failed=String(Date.now()); }).finally(() => {
       loading3d = null;
       el('view-loading').hidden = true;
     });
@@ -177,7 +193,19 @@ function closePrintPreview() {
 
 form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', applyForm);
+function cancelReset() {
+  el('cancel-reset').hidden=true;
+  el('reset-design').textContent='Kembalikan ukuran awal';
+}
+el('cancel-reset').addEventListener('click', cancelReset);
+form.addEventListener('input', cancelReset);
 el('reset-design').addEventListener('click', () => {
+  if(el('cancel-reset').hidden){
+    el('reset-design').textContent='Ganti draf dengan ukuran awal';
+    el('cancel-reset').hidden=false;
+    return;
+  }
+  cancelReset();
   closePrintPreview();
   stopMoving();
   pumping = false;
@@ -189,7 +217,6 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') stop
 el('view-2d').addEventListener('click', select2d);
 el('view-3d').addEventListener('click', () => setView('3d'));
 el('retry-3d').addEventListener('click', () => setView('3d'));
-el('fit-model').addEventListener('click', () => renderer?.fit());
 el('pump-toggle').addEventListener('click', () => {
   pumping = !pumping;
   if (pumping) track('hydro_simulation_start', fresh.id, 'planner');
