@@ -50,7 +50,7 @@ button.cassava-plot{cursor:pointer}
   .cassava-page .bar,.cassava-page .footer,.cassava-main>:not(.cassava-print){display:none!important}
   .cassava-main{display:block;width:100%;margin:0}
   .cassava-print{display:block}
-  .cassava-print h1{font-size:23pt;max-width:none}
+  .cassava-print .sheet-title{font-size:23pt;max-width:none}
   .cassava-print h2{font-size:15pt;break-after:avoid;margin-top:4mm}
   .cassava-print>p,.cassava-print>div,.cassava-print>dl{margin-block:2.5mm}
   .cassava-print .cassava-map{grid-template-columns:repeat(var(--cassava-cols),minmax(0,1fr));break-inside:avoid;gap:1.4mm;background:#fff}

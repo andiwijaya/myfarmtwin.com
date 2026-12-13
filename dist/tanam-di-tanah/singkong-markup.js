@@ -1,4 +1,4 @@
-import {countFormat, monthFormat} from './singkong-model.js?v=d8cb4e4fc775';
+import {countFormat, monthFormat} from './singkong-model.js?v=971c32c489e6';
 
 const fmt = value => countFormat.format(value);
 export const phaseLabel = {kosong:'Kosong',stek:'Baru ditanam',tumbuh:'Tumbuh',panen:'Siap panen',cadangan:'Cadangan'};

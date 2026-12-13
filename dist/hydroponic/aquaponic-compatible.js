@@ -1,4 +1,4 @@
-import {aquaponic as design} from './aquaponic-design.js?v=1184d80e0480';
+import {aquaponic as design} from './aquaponic-design.js?v=238dedbd7a26';
 
 const {pond, beds, filters, pump, supply, returns, returnPoint, flowSpeed} = design;
 const widthM = design.design.siteWidth / 1000;
@@ -259,6 +259,7 @@ export function createCompatibleView(host) {
       const f = focusedFilter;
       fitCorners = [...circle(f.x,f.bottom-.155,f.z,f.r+.12),...circle(f.x,f.bottom+f.height+.025,f.z,f.r+.12)];
     }
+    if(pathFocus)fitCorners=circle(target.x,target.y,target.z,pathFocus==='beds'?1.08:.72);
     const corners=fitCorners.map(axes);
     const maxX=Math.max(...corners.map(p=>Math.abs(p.x)));
     const maxY=Math.max(...corners.map(p=>Math.abs(p.y)));
@@ -274,7 +275,16 @@ export function createCompatibleView(host) {
     fitScale();
   }
 
+  let pathFocus='';
+  function focusPath(id){
+    closeUp=false;focusedFilter=null;
+    pathFocus=id;
+    target=id==='beds'?point(beds[0].x,.76,(beds[0].z+beds[1].z)/2):design.returnPoint;
+    yaw=-.26;pitch=.61;zoom=.96;
+    fitScale();
+  }
   function fit() {
+    pathFocus='';
     focusedFilter=null;
     target=point(widthM/2,.43,depthM/2);closeUp=false;
     yaw=-.59;pitch=.60;zoom=1;
@@ -282,6 +292,7 @@ export function createCompatibleView(host) {
   }
 
   function focusPond() {
+    pathFocus='';
     focusedFilter=null;
     target=point(pond.x,.39,pond.z);closeUp=true;
     yaw=-.55;pitch=.69;zoom=.94;
@@ -289,6 +300,7 @@ export function createCompatibleView(host) {
   }
 
   function focusFilter(id) {
+    pathFocus='';
     const filter = filters.find(f=>f.id===id);
     if (!filter) return;
     focusedFilter=filter;
@@ -308,6 +320,17 @@ export function createCompatibleView(host) {
 
   const listeners = new AbortController();
   const listen = {signal:listeners.signal};
+  document.addEventListener('visibilitychange',refresh,listen);
+  canvas.style.setProperty('touch-action','pan-y','important');
+  const bar=document.createElement('div');
+  bar.className='camera-row';
+  for(const [title,key] of [['Putar kiri','ArrowLeft'],['Putar kanan','ArrowRight'],['Perkecil','-'],['Perbesar','+'],['Sudut awal','Home']]){
+    const button=document.createElement('button');
+    button.type='button';button.className='camera-key';button.textContent=title;
+    button.addEventListener('click',()=>key==='Home'?document.getElementById('aqua-fit').click():canvas.dispatchEvent(new KeyboardEvent('keydown',{key})),listen);
+    bar.append(button);
+  }
+  document.querySelector('[data-camera-tools]').replaceChildren(bar);
   canvas.addEventListener('pointerdown',event=>{
     if (!event.isPrimary || event.button !== 0) return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY};
@@ -328,7 +351,7 @@ export function createCompatibleView(host) {
   },listen);
 
   function schedule() {
-    if (!frame && !disposed && visible && stocked && !reduce.matches) frame=requestAnimationFrame(animate);
+    if (!frame && !disposed && visible && stocked && flowing && !document.hidden && !reduce.matches) frame=requestAnimationFrame(animate);
   }
 
   function animate(now) {
@@ -359,12 +382,12 @@ export function createCompatibleView(host) {
   reduce.addEventListener?.('change',refresh);
   resize();fit();refresh();
 
-  return {fit,focusPond,focusFilter,fish:nFish,plants:design.holeCount,setState({hasContents,hasFlow}) {
+  return {fit,focusPond,focusPath,focusFilter,fish:nFish,plants:design.holeCount,setState({hasContents,hasFlow}) {
     stocked=hasContents;flowing=hasFlow&&stocked;refresh();
   },dispose() {
     disposed=true;
     if (frame) cancelAnimationFrame(frame);
     listeners.abort();observer?.disconnect();intersection?.disconnect();reduce.removeEventListener?.('change',refresh);
-    canvas.remove();
+    bar.remove();canvas.remove();
   }};
 }

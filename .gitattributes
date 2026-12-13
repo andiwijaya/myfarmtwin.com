@@ -61,3 +61,13 @@ dist/hydroponic/aquaponic-view.js whitespace=cr-at-eol,-blank-at-eol,-blank-at-e
 dist/index.html text eol=lf
 dist/id/index.html text eol=lf
 dist/sitemap.xml text eol=lf
+
+# WebP / JPEG must never inherit text conversion from dist/hydroponic/**.
+hydroponic/art/** binary
+dist/hydroponic/art/** binary
+dist/kolam-ikan/**/*.html text eol=lf
+dist/kolam-ikan/*.css text eol=lf
+dist/kolam-ikan/*.js text eol=lf
+dist/tanam-di-tanah/**/*.html text eol=lf
+dist/tanam-di-tanah/*.css text eol=lf
+dist/tanam-di-tanah/*.js text eol=lf

@@ -1,7 +1,7 @@
 import {track} from '../hydroponic/analytics.js';
 import {advance, canSow, dayFormat, describePlots, endOfDemo, harvestDay, makePlan, makeRun, monthDate, monthDays,
-  planQuery, plantBatch, plotPath, readyCount, scenario, countFormat, shortMonth} from './singkong-model.js?v=d8cb4e4fc775';
-import {calendarRows, capacityNote, metrics, phaseLabel, planGrid, plotName} from './singkong-markup.js?v=d8cb4e4fc775';
+  planQuery, plantBatch, plotPath, readyCount, scenario, countFormat, shortMonth} from './singkong-model.js?v=971c32c489e6';
+import {calendarRows, capacityNote, metrics, phaseLabel, planGrid, plotName} from './singkong-markup.js?v=971c32c489e6';
 
 const get = id => document.getElementById(`cassava-${id}`);
 const form = get('form');
@@ -17,7 +17,7 @@ let run = makeRun(plan,true);
 let readyMode = true;
 let selected = (run.month-plan.input.months)%plan.ring;
 let plots = [];
-let view;
+let view, retryModule=false;
 let loading = false;
 
 analytics('food_design_view');
@@ -121,6 +121,7 @@ function status3d(text) {
 function discardView() {
   view?.dispose();
   view = undefined;
+  get('retry').hidden=false;
   status3d('Simulasi 3D belum bisa dimuat. Denah 2D tetap dapat digunakan.');
 }
 
@@ -128,17 +129,20 @@ async function open3d() {
   setView(true);
   if (view || loading) return;
   loading = true;
+  get('retry').hidden=true;
   status3d('Memuat simulasi 3D…');
   try {
     const moduleUrl = new URL('./singkong-view.js',import.meta.url);
     moduleUrl.search = new URL(import.meta.url).search;
+    if(retryModule)moduleUrl.searchParams.set('retry',Date.now());
     const {createCassavaView} = await import(moduleUrl.href);
-    view = createCassavaView(get('canvas'),discardView);
+    view = createCassavaView(get('canvas'),discardView,id=>selectPlot(id));
     view.update(plan,plots,selected);
     view.focusPlot();
     status3d('');
     analytics('food_simulation_start','3d');
   } catch {
+    retryModule=true;
     discardView();
   } finally {
     loading = false;
@@ -148,12 +152,19 @@ async function open3d() {
 map.addEventListener('click',event=>{
   const item = event.target.closest('[data-cassava-plot]');
   if (!item) return;
-  selected = Number(item.dataset.cassavaPlot);
-  for (const plot of map.querySelectorAll('[data-cassava-plot]')) plot.setAttribute('aria-pressed',String(plot===item));
+  selectPlot(Number(item.dataset.cassavaPlot));
+});
+get('retry').addEventListener('click',open3d);
+get('prev-plot').addEventListener('click',()=>selectPlot((selected+plots.length-1)%plots.length));
+get('next-plot').addEventListener('click',()=>selectPlot((selected+1)%plots.length));
+function selectPlot(id){
+  if(!plots[id])return;
+  selected=id;
+  for (const plot of map.querySelectorAll('[data-cassava-plot]')) plot.setAttribute('aria-pressed',String(Number(plot.dataset.cassavaPlot)===id));
   renderPlotSummary();
   view?.update(plan,plots,selected);
   view?.focusPlot();
-});
+}
 
 form.elements.unit.addEventListener('change',syncTargetStep);
 form.addEventListener('submit',event=>{
